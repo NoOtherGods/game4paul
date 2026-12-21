@@ -111,3 +111,5 @@ summary::-webkit-details-marker{display:none}
 .truth details{background:#17131c;border-radius:3px;padding:2px 14px;margin:0 0 6px}.truth i{flex:none;color:#f0c25a}.truth p{margin:.2em 0 1em}
 .end{margin-top:2em;align-items:center}
 @media(min-width:860px){.res .top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:48px}.gw{position:sticky;top:24px}.truth{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:start}.truth details{margin:0}}
+#home .data{margin:1.4em 0 0;font-size:.82em;opacity:.8}
+.truth summary{flex-wrap:wrap;gap:0 12px;padding:6px 0}.truth i{flex:0 1 auto}

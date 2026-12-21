@@ -4,6 +4,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('twbd-'+k))}catch
 const OPT=Object.assign({sound:0,size:18,tr:'kjv',anim:matchMedia('(prefers-reduced-motion:reduce)').matches?'off':'full'},store.get('opt'));
 let save=null;
 
+const FAST=/[?&]fast/.test(location.search);
+
 // ---- the order of the game. Anything without a number is a twist, an echo or a visitor. ----
 const FULL='water ferry voice s-voice curse blessing change wives wives2 s-wives suicide liar apology parents dead book runaway hell s-hell runaway2 informer oldman born three theotokos icons split seat mandaean tigress s-wide unheard bread ice plague s-ice statue translator baby mary deathbed pope chosen s-chosen preach doctor tongues killer s-killer isthis onename onename2 vatican'.split(' ');
 const SHORT='water voice s-voice change wives wives2 s-wives suicide parents book runaway oldman hell s-hell runaway2 three theotokos seat tigress s-wide bread ice pope chosen s-chosen doctor isthis onename onename2 vatican'.split(' ');
@@ -20,7 +22,12 @@ const G={is:(id,n)=>save.picks[id]===n,quiet:id=>save.picks[id]===-1,mir:id=>sav
 const T=v=>typeof v=='function'?v(G):v;
 const seeded=n=>rnd(n*7.7+save.seed);
 const total=()=>save.steps.filter(s=>CASES[s]?.num).length,numAt=i=>save.steps.slice(0,i+1).filter(s=>CASES[s]?.num).length;
-const keep=()=>store.set('save',save);
+// On the public site only, choices are sent as they are made: a random id for the game, and what was chosen. No names.
+const COLLECT=location.hostname.endsWith('thy-will-be-done.pages.dev')||/[?&]collect/.test(location.search);
+let sent='';
+function report(){if(!COLLECT||FAST||!save||!Object.keys(save.picks).length)return;save.gid??=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const b=JSON.stringify({id:save.gid,mode:save.mode,trad:save.trad||'',tr:OPT.tr,picks:save.picks,done:save.done?1:0});if(b==sent)return;fetch('/api/save',{method:'POST',body:b,keepalive:true}).then(r=>{if(r.ok)sent=b}).catch(()=>{})}
+const keep=()=>{report();store.set('save',save)};
 
 // ---- scripture and speech ----
 function rich(node,s){s.split(/(\[\[[^\]]+\]\])/).forEach(p=>{const m=p.match(/^\[\[([^\]|]+)(?:\|([^\]|]*)\|([^\]|]*))?\]\]$/);if(!m)return node.append(p);const v=VERSES[m[1]];node.append(el('span',{cls:'v'},'“'+(OPT.tr=='kjv'?m[2]||v[0]:m[3]||v[1])+'” ',el('cite',{},`(${m[1]})`)))});return node}
@@ -33,7 +40,6 @@ function paintSec(k){const s=SECS[k];['--bg','--ink','--btn','--hov','--hot'].fo
 const fresh=(...n)=>{body.replaceChildren(...n);body.scrollTop=0;const h=body.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
 const place=t=>$('place').textContent=t;
 const black=f=>{$('black').classList.add('on');setTimeout(()=>{f();setTimeout(()=>$('black').classList.remove('on'),120)},FAST?0:620)};
-const FAST=/[?&]fast/.test(location.search);
 const choices=l=>el('div',{id:'choices'},l);
 let after=null;
 const wide=(on,btn)=>{game.classList.toggle('wide',on);$('unwatch').hidden=!(on&&btn=='watch');$('skip').hidden=true};
@@ -105,7 +111,7 @@ const home=$('home');
 const radios=(name,legend,list,val,on)=>el('fieldset',{},el('legend',{},legend),el('div',{cls:'opts'},list.map(([v,t,d])=>el('label',{},el('input',{type:'radio',name,id:name+'-'+v,value:v,checked:String(v)==String(val),onchange:e=>on(e.target.value)}),t,d&&el('small',{},d)))));
 function goHome(){clearInterval(pt);save=store.get('save');if(save&&!valid(save))save=null;if(save)revive();$('finale').hidden=true;game.hidden=true;home.hidden=false;SOUND.ctx?.suspend();
  const where=!save?'Nothing saved yet':save.done?'See your results again':save.i>=save.steps.length?'The end':`${SECS[CASES[save.steps[save.i]].sec].place}, case ${Math.max(1,numAt(save.i))} of ${total()}`;
- home.replaceChildren(...(store.get('done')?[shadow()]:[]),el('main',{},el('h1',{},'Thy Will Be Done'),el('div',{cls:'menu'},el('button',{on:newGame},'New game'),el('button',{disabled:!save,on:()=>resume()},'Continue',el('small',{},where)),el('button',{on:openOptions},'Options'))))}
+ home.replaceChildren(...(store.get('done')?[shadow()]:[]),el('main',{},el('h1',{},'Thy Will Be Done'),el('div',{cls:'menu'},el('button',{on:newGame},'New game'),el('button',{disabled:!save,on:()=>resume()},'Continue',el('small',{},where)),el('button',{on:openOptions},'Options')),COLLECT?el('p',{cls:'data'},'Answers are collected without names and read by the maker of this game, to help improve it.'):null))}
 const valid=s=>s.v==1&&Array.isArray(s.steps)&&s.steps.every(x=>CASES[x]||x.startsWith('e-'));
 function shadow(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='shadow';s.setAttribute('viewBox','-50 -52 100 100');s.setAttribute('aria-hidden','true');s.innerHTML='<path d="M0-30a5 7 0 0 1 0 14a5 7 0 0 1 0-14M-6-15H6L12 40H-12ZM5-14L15-28L38-42L33-22L44-10L30-12L32 4L20 0L16 16L6 8ZM-5-14L-15-28L-38-42L-33-22L-44-10L-30-12L-32 4L-20 0L-16 16L-6 8Z"/>';return s}
 function resume(){if(OPT.sound)soundOn(1);ST.key='';if(save.done||save.i>=save.steps.length)return ENDING.start(save.done?'results':'');run()}

@@ -9,10 +9,8 @@ def js(m):
  t=rd(m[1]);assert '</script' not in t.lower();return '<script>\n'+t+'\n</script>'
 h=re.sub(r'<script src="([^"]+)"></script>',js,h)
 assert 'src="js/' not in h
-open(sys.argv[1],'w',encoding='utf-8').write('const PAGE='+json.dumps(h)+''';
-export default{fetch(q){const p=new URL(q.url).pathname;
- if(p!=='/'&&p!=='/index.html')return new Response('Not found',{status:404,headers:{'content-type':'text/plain'}});
- return new Response(PAGE,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff','referrer-policy':'no-referrer'}})}};
-''')
+v=h.replace('<script>boot()</script>','<script>\n'+open(os.path.join(R,'..','tools','viewer.js'),encoding='utf-8').read()+'\nviewer()</script>')
+assert v!=h
+open(sys.argv[1],'w',encoding='utf-8').write('const PAGE='+json.dumps(h)+',VIEW='+json.dumps(v)+';\n'+open(os.path.join(R,'..','tools','server.js'),encoding='utf-8').read())
 # curl -X POST https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/pages/projects/thy-will-be-done/deployments \
 #   -F 'manifest={}' -F branch=main -F '_worker.js=@_worker.js;type=application/javascript+module'
