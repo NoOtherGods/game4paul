@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Thy Will Be Done eras</title>
+<meta name="claude:search" content="A mock-up of six eras for a text game of hard moral and theological rulings, from the desert to the Azusa Street revival. The player moves along a timeline, reads one sample case per era and rules on it. Windows made of letters change shape, scene and colour with each period. Similar to interactive fiction.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel:wght@600&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&family=UnifrakturCook:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:17px/1.6 Spectral,Georgia,serif;overflow-x:clip;transition:color .6s}
+#land{position:fixed;inset:auto 0 0;width:100%;height:34vh;z-index:-1;fill:var(--land)}
+nav{display:flex;overflow-x:auto;max-width:1160px;margin:auto;padding:14px max(16px,3vw) 0;gap:4px}
+nav button{flex:1 0 auto;background:none;border-bottom:3px solid var(--land);border-radius:0;text-align:center;padding:6px 10px;font-size:15px;line-height:1.3}
+nav button[aria-current]{border-color:var(--hot);font-weight:600}
+main{max-width:1160px;margin:auto;padding:clamp(16px,2.6vw,34px) max(16px,3vw) 60px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:start}
+figure{margin:0;position:sticky;top:20px}
+canvas{display:block;width:100%;max-height:80vh;object-fit:contain}
+h1{font:400 clamp(32px,4.4vw,48px)/1.08 var(--face),"IM Fell English",Georgia,serif;margin:2px 0 16px;text-wrap:balance}
+p{margin:0 0 13px;max-width:62ch}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px}.top p{margin:0}
+blockquote{margin:18px 0;font:italic 20px/1.45 "IM Fell English",Georgia,serif}
+cite{display:block;font:15px Spectral,Georgia,serif;margin-top:4px}
+button{font:inherit;color:inherit;background:var(--btn);border:0;border-radius:4px;min-height:48px;padding:11px 16px;text-align:left;cursor:pointer}
+button:hover{background:var(--land)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}h1:focus{outline:0}
+#choices{display:grid;gap:9px;margin-top:20px}
+#choices .quiet{background:none;text-decoration:underline;text-underline-offset:4px}
+#tr{min-height:44px;padding:6px 12px}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr);gap:12px}figure{position:static}canvas{max-height:46vh}}
+</style></head><body>
+<svg id="land" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+<nav aria-label="Eras"></nav>
+<main><figure><canvas id="glass" role="img"></canvas></figure>
+<section aria-live="polite"><div class="top"><p id="when"></p><button id="tr"></button></div>
+<h1 id="title" tabindex="-1"></h1><div id="text"></div><div id="choices"></div></section></main>
+<script>{
+const $=i=>document.getElementById(i);
+const V={"lev": {"ref": "Leviticus 19:18", "kjv": "Thou shalt not avenge, nor bear any grudge against the children of thy people, but thou shalt love thy neighbour as thyself: I am the Lord.", "web": "You shall not take vengeance, nor bear any grudge against the children of your people; but you shall love your neighbor as yourself. I am Yahweh."}, "mat22": {"ref": "Matthew 22:28", "kjv": "Therefore in the resurrection whose wife shall she be of the seven? for they all had her.", "web": "In the resurrection therefore, whose wife will she be of the seven? For they all had her."}, "cor": {"ref": "1 Corinthians 3:7", "kjv": "So then neither is he that planteth any thing, neither he that watereth; but God that giveth the increase.", "web": "So then neither he who plants is anything, nor he who waters, but God who gives the increase."}, "num": {"ref": "Numbers 27:16", "kjv": "Let the Lord, the God of the spirits of all flesh, set a man over the congregation.", "web": "Let Yahweh, the God of the spirits of all flesh, appoint a man over the congregation."}, "mat5": {"ref": "Matthew 5:44", "kjv": "But I say unto you, Love your enemies, bless them that curse you, do good to them that hate you, and pray for them which despitefully use you, and persecute you.", "web": "But I tell you, love your enemies, bless those who curse you, do good to those who hate you, and pray for those who mistreat you and persecute you."}, "acts": {"ref": "Acts 2:13", "kjv": "Others mocking said, These men are full of new wine.", "web": "Others, mocking, said, ‘They are filled with new wine.’"}};
+// geometry shared by the scenes
+const TAU=Math.PI*2,lead='#07050a';let x;
+const shape=(d,f,w=10)=>{const p=new Path2D(d);x.fillStyle=f;x.fill(p);x.strokeStyle=lead;x.lineWidth=w;if(w)x.stroke(p)};
+const ring=(cx,cy,r,f,w)=>shape(`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`,f,w);
+const rays=(cx,cy,cols,n=18)=>{for(let i=0;i<n;i++){const q=t=>`${cx+1500*Math.cos(t)} ${cy+1500*Math.sin(t)}`;shape(`M${cx} ${cy}L${q(i*TAU/n)}L${q((i+1)*TAU/n)}Z`,cols[i%cols.length])}};
+const flame=(cx,cy,k,a='#ff7a1e',b='#ffe06a')=>{const f=(s,c)=>shape(`M${cx} ${cy-190*k*s}Q${cx+90*k*s} ${cy-70*k*s} ${cx+58*k*s} ${cy}Q${cx} ${cy+42*k*s} ${cx-58*k*s} ${cy}Q${cx-80*k*s} ${cy-60*k*s} ${cx} ${cy-190*k*s}Z`,c,7);f(1,a);f(.52,b)};
+const person=(cx,top,k,robe,trim,o={})=>{
+ x.save();x.translate(cx,top);x.scale(k*(o.flip?-1:1),k);if(o.tilt)x.rotate(o.tilt);const skin=o.skin||'#e6ab7c';
+ if(o.up)shape('M-60 130L-150 -40L-112 -56L-20 110ZM60 130L150 -40L112 -56L20 110Z',robe);
+ shape('M-52 100Q-128 250 -120 520H120Q128 250 52 100Z',robe);
+ shape('M-28 110L-38 520H38L28 110Z',trim);
+ if(o.reach)shape('M30 130L230 200L222 246L10 210Z',robe);
+ if(o.veil)shape('M-78 150Q-84 -28 0 -32Q84 -28 78 150Z',o.veil);
+ shape('M-44 46Q-44 -10 0 -10Q44 -10 44 46Q40 106 0 110Q-40 106 -44 46Z',skin,8);
+ if(!o.veil){if(!o.bare)shape('M-44 54Q0 84 44 54Q42 146 0 152Q-42 146 -44 54Z',o.hair||'#5b3018',8);
+  shape('M-50 30Q-48 -36 0 -36Q48 -36 50 30Q0 2 -50 30Z',o.hat||'#f4e6c8',8)}
+ x.restore()};
+const eras=[
+{name:'The desert',year:'In the wilderness, long before the kings',n:3,face:'IM Fell English',
+ css:['#e0ae68','#271405','#c98a45','#edc78f','#8a2413'],land:'M0 160Q200 40 430 150T860 130T1200 90V300H0Z',
+ hue:['#d8482a','#ffc64a','#1fa3a8','#f08a2c','#7d3b8c'],shape:'M30 1190L70 520Q250 330 500 14Q750 330 930 520L970 1190Z',
+ letters:[...'ואהבתלרעךכמוך'].reverse().join(''),alt:'Two travellers in a desert under a great white sun, one holding a skin of water',
+ draw(){rays(500,330,['#1fa0b4','#35bcc4','#157f9c','#62d2cc']);ring(500,330,150,'#ffb02e');ring(500,330,96,'#fff4cf');
+  shape('M0 740Q230 600 480 710T1000 640V1200H0Z','#f0a348');shape('M0 860Q330 730 640 850T1000 800V1200H0Z','#d86f2b');shape('M0 1040Q300 960 620 1030T1000 1000V1200H0Z','#a83f1e');
+  person(355,610,.98,'#c22f3c','#ffd98a',{reach:1,hat:'#fff0cf'});person(690,690,.88,'#2c4fae','#a9c8ff',{hat:'#e8c06a'});
+  shape('M560 770Q520 860 590 880Q655 860 612 770Z','#7ae3ee')},
+ verse:'lev',title:'One skin of water',
+ text:['Two men are three days from the nearest well. One of them carries water, enough for one.','If he drinks it, he lives. If they share it, both of them die. The other man has not asked. He is only watching.','The one with the water looks up. “Lord, it is mine. May I drink it?”'],
+ opts:[['Drink. You are not commanded to die.','He drinks with his back turned. He reaches the well. For the rest of his life he cannot hear anyone else swallow.'],['Share it. No man watches his brother die.','They pass the skin back and forth, a mouthful at a time, like a feast. The caravan finds them sitting side by side.'],['Give it to him.','The other man refuses it. Then he weeps, and then he drinks. He names three sons after a stranger.'],['Keep silent','The sun moves. The two men look at the skin, and then at each other.']]},
+{name:'Jerusalem',year:'Jerusalem, about AD 30',n:4,face:'IM Fell English',
+ css:['#6b2436','#fff0dc','#8a3441','#833145','#ffc65c'],land:'M0 300V150H60V120H90V150H190V90H220V120H250V90H280V150H420V60H620V150H760V110H790V150H940V80H1060V150H1200V300Z',
+ hue:['#ffc93f','#e8364f','#f4e2b8','#b0561f','#5a6ee0'],shape:'M40 1190V480A460 460 0 0 1 960 480V1190Z',
+ letters:'ΕΝΤΗΑΝΑΣΤΑΣΕΙΟΥΝΤΙΝΟΣΤΩΝΕΠΤΑΕΣΤΑΙΓΥΝΗ',alt:'A man between two women before a golden temple at sunset',
+ draw(){rays(500,520,['#e2552e','#f48a3a','#c23a4a','#f9a94a']);
+  shape('M190 660V330H810V660Z','#f6e3b4');shape('M170 340L500 180L830 340Z','#ffd25a');[240,350,590,700].forEach(a=>shape(`M${a} 660V350H${a+62}V660Z`,'#d9a441'));shape('M440 660V400H560V660Z','#5c1c30');
+  shape('M0 660H1000V1200H0Z','#a4512c');shape('M0 1010L500 940L1000 1010V1200H0Z','#d98a4a');
+  person(500,570,1,'#d8263f','#ffcf4d');person(262,630,.96,'#7a3cc8','#f3e3ff',{veil:'#b88cf0'});person(738,630,.96,'#139a86','#d9fff0',{veil:'#5fdcc0'})},
+ verse:'mat22',title:'The man with two wives',
+ text:['Raiders took Eliab’s wife, Tirzah. A trader swore he had seen her buried. Eliab mourned, and in time he married Naamah.','This morning Tirzah walked in from the desert on bleeding feet.','The scholars are delighted. One of them lifts his face to you. “Lord, whose husband is he?”'],
+ opts:[['Tirzah. A vow is not undone by a mistake.','Naamah takes off her ring before anyone asks her to. The scholars nod. The women at the well do not.'],['Naamah. He married her honestly.','Naamah weeps with relief. Tirzah looks at the house she built, and at the curtains that are not hers.'],['Neither, until both women have spoken.','A murmur runs through the crowd. In all this time, no one had thought to ask them.'],['Keep silent','Eliab waits until dark, and then goes home to a house with two lamps lit.']]},
+{name:'Early church',year:'Carthage, about AD 311',n:4,face:'Cinzel',
+ css:['#1c1512','#f3e3c8','#33251c','#35281f','#ff9d3c'],land:'M0 300V0H1200V300H1120V150A70 90 0 0 0 980 150V300H900V150A70 90 0 0 0 760 150V300H680V150A70 90 0 0 0 540 150V300H460V150A70 90 0 0 0 320 150V300H240V150A70 90 0 0 0 100 150V300Z',
+ hue:['#ffb02e','#2a6fb8','#b8322a','#e9d9a8','#2f8f6a'],shape:'M40 1190V620C40 230 260 40 500 40S960 230 960 620V1190Z',
+ letters:'ITAQVENEQVEQVIPLANTATESTALIQVIDNEQVEQVIRIGATSEDQVIINCREMENTVMDATDEVS',alt:'A bishop with a burning book beside a woman at a font, lit by a hanging lamp',
+ draw(){rays(500,300,['#1b3a6e','#234c88','#152c58']);[[230,250],[330,170],[670,170],[770,250],[180,400],[820,400]].forEach(([a,b])=>ring(a,b,20,'#ffd766',6));
+  shape('M494 40H506V230H494Z','#e0b04a',4);flame(500,300,.75);shape('M400 300Q500 420 600 300Z','#e0a030');
+  shape('M0 900H1000V1200H0Z','#6d3a22');for(let i=0;i<9;i++)shape(`M${i*120-20} 1030H${i*120+100}V1120H${i*120-20}Z`,i%2?'#c9a869':'#94502c',7);
+  person(330,540,1.06,'#f1e7cf','#a81f2c',{reach:1,hat:'#e8c04a',hair:'#cfc6b8'});person(780,700,.82,'#27709e','#bfe6f5',{veil:'#8cc8e0'});
+  shape('M520 740L610 700L700 740V800L610 770L520 800Z','#f7eccb');flame(610,720,.6)},
+ verse:'cor',title:'The bishop who burned the book',
+ text:['When the soldiers came, Bishop Felix handed them the scriptures and watched them burn. Others had died rather than do it.','For ten years he had baptized the people of this city. Now half of them say his hands were never holy, and that every one of those baptisms was only water.','A dying woman asks you, “He baptized me. Am I yours?”'],
+ opts:[['Yes. It was never his to give.','She closes her eyes. Outside, a widow whose husband died for the book asks what he died for.'],['Baptize her again, by clean hands.','They hurry to find a priest who never bowed. They argue at the door over which ones those are.'],['She was mine before the water.','She laughs, weakly. The priests on both sides of the bed look uneasy.'],['Keep silent','She takes the silence for yes. Her sister takes it for no.']]},
+{name:'The wide world',year:'Medina, AD 632',n:3,face:'IM Fell English',
+ css:['#0b5058','#eafaf4','#0f6a70','#12656c','#ffd05c'],land:'M0 300V170L75 95L150 170L225 95L300 170L375 95L450 170L525 95L600 170L675 95L750 170L825 95L900 170L975 95L1050 170L1125 95L1200 170V300Z',
+ hue:['#1fb5b0','#ffd05c','#2a55c0','#f2f7e6','#138a5c'],shape:'M60 1190V640Q-20 420 180 270Q400 190 500 14Q600 190 820 270Q1020 420 940 640V1190Z',
+ letters:'◆◇✦◇',alt:'Two groups of mourners under a star-patterned night sky and a hanging lamp',
+ draw(){shape('M0 0H1000V1200H0Z','#12357e');for(let r=0;r<5;r++)for(let c=0;c<6;c++){const a=80+c*170+(r%2)*85,b=130+r*135,s=r+c&1;[0,1].forEach(q=>{x.save();x.translate(a,b);x.rotate(q*Math.PI/4);shape('M-50 -50H50V50H-50Z',s?'#1c8fa6':'#2b62c9',8);x.restore()});ring(a,b,22,'#ffe08a',6)}
+  shape('M494 60H506V360H494Z','#e0b04a',4);shape('M420 360H580L620 480L560 590H440L380 480Z','#ffd05c');flame(500,540,.6);
+  shape('M0 860Q500 790 1000 860V1200H0Z','#c98b45');
+  person(180,690,.84,'#f4f1e2','#1a8f78',{hat:'#fff'});person(345,730,.84,'#1d8a63','#e9f7d8',{hat:'#f7e7b4'});person(660,730,.84,'#8c2a4c','#ffd9a0',{hat:'#fff'});person(825,690,.84,'#e9e2cb','#27409a',{hat:'#cfe6ff'})},
+ verse:'num',title:'The empty seat',
+ text:['A people you know has lost its prophet. They call you by another name, and they say it is you they mean.','While his cousin was washing the body, others met and chose a leader. Some say the people had to choose, and quickly. Some say he had already chosen, and that it was the cousin.','Both sides are praying tonight. “Who has the right to lead us?”'],
+ opts:[['The one the people choose.','The city holds together. In one house, a family sits in the dark and says nothing.'],['The one the prophet named.','“Then name him,” they say, and each side remembers the same words differently.'],['The one who does not want it.','Every man in the room begins to explain how little he wants it.'],['Keep silent','They will be arguing about this silence fourteen hundred years from now.']]},
+{name:'Reformation',year:'Asperen, Holland, 1569',n:3,face:'UnifrakturCook',
+ css:['#d5dfe2','#15181c','#a9bcc4','#e8eff0','#a5121f'],land:'M0 300V210H70L110 150L150 210H230V130L255 20L280 130V210H400L450 150L500 210H690L735 140L780 210H930V160L960 110L990 160V210H1200V300Z',
+ hue:['#b3192a','#e8edf0','#2c4a66','#d0a13c','#4d6d5a'],shape:'M60 1190V560Q90 220 500 14Q910 220 940 560V1190Z',
+ letters:'HEBTUWEVIJANDENLIEF',alt:'A man on winter ice reaching toward his pursuer, who has fallen through',
+ draw(){rays(700,260,['#9fb9c8','#bccfd8','#86a5b8','#d5e0e2']);ring(700,260,80,'#f2d9a2');
+  shape('M0 620H1000V700H0Z','#5c7480');shape('M180 640V400L230 210L280 400V640Z','#2f3f4e');shape('M280 640V500L380 430L480 500V640Z','#8c2a2a');
+  shape('M0 690H1000V1200H0Z','#d9ecf2');shape('M0 690L330 800L180 1200H0Z','#b4d6e2');shape('M330 800L1000 700V820L520 900Z','#eef8fa');
+  const tree=(a,k)=>{x.strokeStyle='#120d0c';x.lineCap='round';[[0,0,0,-420,26],[0,-200,-110,-350,14],[0,-240,120,-400,14],[0,-320,-70,-470,10],[-60,-290,-130,-300,8],[70,-335,140,-330,8]].forEach(([p,q,r,s,w])=>{x.lineWidth=w*k;x.beginPath();x.moveTo(a+p*k,740+q*k);x.lineTo(a+r*k,740+s*k);x.stroke()})};tree(860,1.2);
+  shape('M480 1010L590 930L800 920L910 1000L840 1090L600 1110Z','#12384f');
+  person(330,600,1.02,'#7b2230','#e6c98e',{reach:1,hat:'#221a1a'});
+  x.save();x.beginPath();x.rect(0,0,1000,1030);x.clip();person(715,830,.95,'#2b3440','#8d99a4',{up:1,hat:'#6d7680'});x.restore()},
+ verse:'mat5',title:'The man on the ice',
+ text:['Dirk was locked up for being baptized a second time, as a grown man. He climbed out of a window and ran across a frozen pond.','The guard chasing him was heavier. The ice broke.','Dirk can hear him screaming. If he goes back, he will be caught, and they will burn him. “Lord,” he says, still running, “do I turn around?”'],
+ opts:[['Turn around.','He pulls the man out. The guard begs them to let Dirk go. They burn him anyway. This one is true.'],['Run. You did not break the ice.','He lives. A pleasant voice, close to your ear: “Love your enemies. Was there a distance limit?”'],['I will not command it. Choose.','He stops on the ice. For one moment he hates you. Then he turns around.'],['Keep silent','He hears nothing but the screaming, and decides that is his answer.']]},
+{name:'Azusa Street',year:'Los Angeles, 1906',n:3,face:'Abril Fatface',
+ css:['#0c1130','#fff1dc','#1d2452','#222a5c','#ff8a2a'],land:'M0 300V200H120V120H300V200H360V150L450 90L540 150V200H640V70H650V200H760V130H960V200H1030V160H1200V300Z',
+ hue:['#ff6a1e','#ffd23f','#ff3b30','#fff0c4','#ff9d3c'],shape:'M50 1190V30H950V1190Z',
+ letters:'ANDTHEREAPPEAREDUNTOTHEMCLOVENTONGUESLIKEASOFFIRE',alt:'A plain wooden mission at night with fire above the roof and people with raised hands',
+ draw(){rays(500,480,['#1b2566','#26348a','#141b4e','#31449c']);
+  flame(500,400,1.7);flame(300,430,1);flame(700,430,1);
+  shape('M170 860V450H830V860Z','#e9e2d0');for(let i=1;i<8;i++)shape(`M170 ${450+i*51}H830`,'#0000',5);shape('M140 460H860V415H140Z','#8d7a5e');
+  [230,390,550,710].forEach(a=>shape(`M${a} 610V500H${a+66}V610Z`,'#ffb52e'));shape('M430 860V660H570V860Z','#ffdf7a');
+  shape('M0 850H1000V1200H0Z','#5a3520');
+  person(200,790,.74,'#a8283c','#ffd9a0',{up:1,skin:'#8a5230',hair:'#1d1210',hat:'#1d1210',bare:1});person(400,820,.74,'#f3ead6','#7aa0e0',{up:1,veil:'#d9a35c',skin:'#f0c49c'});
+  person(600,820,.74,'#2c7f6a','#e8f6d0',{up:1,skin:'#c98d5c',hat:'#20140f',bare:1});person(800,790,.74,'#5b3aa8','#ffe08a',{up:1,veil:'#f7f1e4',skin:'#6b3d22'});
+  [200,400,600,800].forEach((a,i)=>flame(a,[752,782,782,752][i],.42))},
+ verse:'acts',title:'“Is this you?”',
+ text:['William Seymour, the son of freed slaves, learned about the gift of tongues from a preacher who made him listen from the hallway.','Now, in an old stable on Azusa Street, the gift has come. They shout, they fall, they weep. Black and white kneel at the same altar, in 1906, and no one is made to sit in the hallway.','Then his old teacher walks in, looks around, and says it is not God. Seymour puts his head back inside the wooden crate where he prays. “Lord,” he asks, “is this you?”'],
+ opts:[['It is me. All of it.','The shouting goes on for three years. Within a lifetime it is on every continent.'],['I am in the kneeling, not the noise.','He lifts his head and looks down the altar rail, at whose hands are holding whose.'],['Some of it is me. Watch what it grows into.','“How long do I watch?” he asks. You think of Eliab, and of Dirk, and of a skin of water.'],['Keep silent','The room is so loud that no one notices. He goes on praying.']]}];
+let s={e:0,pick:null,tr:'kjv'};
+document.querySelector('nav').append(...eras.map((e,i)=>{const b=document.createElement('button');b.textContent=e.name;b.onclick=()=>go(i);return b}));
+const go=i=>{s.e=i;s.pick=null;show(1)};
+const para=t=>{const p=document.createElement('p');p.textContent=t;return p};
+function show(focus){
+ const e=eras[s.e],v=V[e.verse],done=eras.slice(0,s.e).reduce((a,b)=>a+b.n,0);
+ ['--bg','--ink','--land','--btn','--hot'].forEach((k,i)=>document.documentElement.style.setProperty(k,e.css[i]));
+ document.documentElement.style.setProperty('--face',`"${e.face}"`);
+ $('land').firstElementChild.setAttribute('d',e.land);
+ document.querySelectorAll('nav button').forEach((b,i)=>{if(i==s.e){b.setAttribute('aria-current','step');if(focus)b.parentNode.scrollTo({left:b.offsetLeft-80})}else b.removeAttribute('aria-current')});
+ $('when').textContent=e.year;$('tr').textContent=s.tr=='kjv'?'Scripture: King James':'Scripture: World English';
+ $('title').textContent=e.title;$('glass').setAttribute('aria-label','Stained glass made of letters: '+e.alt);
+ let opts;
+ if(s.pick==null){const q=document.createElement('blockquote'),c=document.createElement('cite');q.textContent=`“${v[s.tr]}”`;c.textContent=v.ref;q.append(c);
+  $('text').replaceChildren(...e.text.map(para),q);opts=e.opts.map((o,i)=>[o[0],()=>{s.pick=i;show(1)},i==3]);
+ }else{$('text').replaceChildren(para(e.opts[s.pick][1]));
+  opts=[s.e<5?['On to '+['','Jerusalem','the early church','the wide world','the Reformation','Azusa Street'][s.e+1],()=>go(s.e+1)]:['Back to the desert',()=>go(0)],['Rule again',()=>go(s.e),1]]}
+ $('choices').replaceChildren(...opts.map(([t,f,q])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(q)b.className='quiet';return b}));
+ paint(focus,done+(s.pick!=null));
+ if(focus){$('title').focus({preventScroll:true});if(innerWidth<=700)$('title').scrollIntoView({block:'center'});else scrollTo(0,0)}
+}
+$('tr').onclick=()=>{s.tr=s.tr=='kjv'?'web':'kjv';show()};
+const cv=$('glass');
+// Draw the era's scene small, then replace every cell with a letter.
+function scene(e,cols,rows,done){
+ const o=document.createElement('canvas');o.width=cols;o.height=rows;x=o.getContext('2d',{willReadFrequently:true});x.scale(cols/1000,rows/1200);
+ const A=new Path2D(e.shape);x.save();x.clip(A);e.draw();
+ const m=document.createElementNS('http://www.w3.org/2000/svg','path');m.setAttribute('d',e.shape);const L=m.getTotalLength(),n=20;
+ x.lineCap='butt';x.strokeStyle=lead;x.lineWidth=136;x.stroke(A);x.lineWidth=108;
+ for(let i=0;i<n;i++){x.setLineDash([L/n-14,L*2]);x.lineDashOffset=-(i*L/n);x.strokeStyle=i<done?e.hue[(i*3)%5]:'#3a3040';x.stroke(A)}
+ x.restore();return x.getImageData(0,0,cols,rows).data}
+let prev=null,timer=0,last=0;
+function paint(anim,done=last){
+ last=done;const e=eras[s.e],cols=cv.clientWidth<420?84:116,rows=Math.round(cols*.66),cw=10,ch=cw*1.2*cols/rows,W=cols*cw,H=Math.round(rows*ch);
+ if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+ const g=cv.getContext('2d'),next=scene(e,cols,rows,done),old=prev&&prev.length==next.length?prev:next;prev=next;
+ g.textAlign='center';g.textBaseline='middle';g.font=`700 ${ch*.95}px ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace`;
+ const rnd=i=>{const v=Math.sin(i*127.1)*43758.5;return v-Math.floor(v)};
+ const draw=t=>{g.clearRect(0,0,W,H);for(let i=0;i<cols*rows;i++){
+  const d=rnd(i)<=t?next:old,k=i*4;if(d[k+3]<90)continue;
+  const j=.84+rnd(i+9)*.32,R=d[k]*j,G=d[k+1]*j,B=d[k+2]*j,l=(R*3+G*6+B)/10,px=i%cols*cw,py=(i/cols|0)*ch;
+  g.fillStyle=`rgb(${R*.5|0},${G*.5|0},${B*.5|0})`;g.fillRect(px,py,cw+.5,ch+.5);if(l<14)continue;
+  g.fillStyle=`rgb(${Math.min(255,R*1.15)|0},${Math.min(255,G*1.15)|0},${Math.min(255,B*1.15)|0})`;
+  g.fillText(l<40?':':e.letters[i%e.letters.length],px+cw/2,py+ch/2)}};
+ cancelAnimationFrame(timer);
+ if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches)return draw(1);
+ const t0=performance.now(),tick=n=>{const t=Math.min(1,Math.max(0,n-t0)/900);draw(t);if(t<1)timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)}
+let w=0;const ro=new ResizeObserver(()=>{if(cv.clientWidth!=w){w=cv.clientWidth;paint()}});ro.observe(cv);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>s);
+const start=d=>{if(d&&eras[d.e])s=d;show()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
