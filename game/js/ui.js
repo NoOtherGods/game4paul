@@ -111,7 +111,7 @@ function shadow(){const s=document.createElementNS('http://www.w3.org/2000/svg',
 function resume(){if(OPT.sound)soundOn(1);ST.key='';if(save.done||save.i>=save.steps.length)return ENDING.start(save.done?'results':'');run()}
 function newGame(){let mode='short',trad='';const old=store.get('save');
  home.replaceChildren(el('main',{},el('h2',{},'Before you begin'),
-  radios('mode','How long?',[['short','Short','20 cases, about an hour'],['full','Full','41 cases, about two and a half hours']],mode,v=>mode=v),
+  radios('mode','How long?',[['short','Short'],['full','Long']],mode,v=>mode=v),
   radios('ntr','Which Bible?',[['kjv','King James'],['web','World English','Modern wording']],OPT.tr,v=>{OPT.tr=v;store.set('opt',OPT)}),
   el('fieldset',{},el('legend',{},'What tradition are you from? (optional)'),el('select',{id:'trad','aria-label':'What tradition are you from?',onchange:e=>trad=e.target.value},el('option',{value:''},'I would rather not say'),Object.entries(TRAD).map(([k,v])=>el('option',{value:k},v)),el('option',{value:'O'},'Another tradition, or none'))),
   old&&!old.done?el('p',{},'Beginning a new game replaces the one you have saved.'):null,
