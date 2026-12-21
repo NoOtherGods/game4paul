@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Thy Will Be Done mock-up</title>
+<meta name="claude:search" content="A one-case mock-up of a text game about hard moral rulings in biblical times. The player reads a case, chooses a ruling, sees how people react, and faces a twist. A stained glass window made of text characters changes with each choice. Similar to interactive fiction or a morality quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120e18;--ink:#efe6d6;--soft:#b9adb8;--gold:#f0c25a;--pane:#221a2d;--ruby:#e0475a}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Spectral,Georgia,serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:clamp(16px,3vw,40px) max(16px,3vw);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:start}
+figure{margin:0;position:sticky;top:24px}
+canvas{display:block;width:100%;max-height:88vh;object-fit:contain}
+h1{font:400 clamp(32px,4.4vw,46px)/1.08 "IM Fell English",Georgia,serif;margin:4px 0 18px;text-wrap:balance}
+p{margin:0 0 14px;max-width:62ch}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:15px}
+.top p{margin:0}
+blockquote{margin:20px 0;font:italic 20px/1.45 "IM Fell English",Georgia,serif;color:var(--gold)}
+cite{display:block;font:15px Spectral,Georgia,serif;color:var(--soft);margin-top:4px}
+button{font:inherit;color:var(--ink);background:var(--pane);border:0;border-radius:4px;min-height:48px;padding:11px 16px;text-align:left;cursor:pointer}
+button:hover{background:#3a2a4c}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#choices{display:grid;gap:9px;margin-top:22px}
+#choices .quiet{background:none;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+#tr{min-height:44px;padding:6px 12px;font-size:15px}
+.satan{color:#ff8d98;font-style:italic}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr);gap:12px}figure{position:static}canvas{max-height:46vh}}
+</style></head><body>
+<main>
+<figure><canvas id="glass" role="img" aria-label="Stained glass window made of letters: a man stands between two women beneath a golden sun"></canvas></figure>
+<section aria-live="polite">
+<div class="top"><p id="count">Case 7 of 20</p><button id="tr"></button></div>
+<h1 id="title" tabindex="-1"></h1><div id="text"></div><div id="choices"></div>
+</section>
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+const verse={
+ kjv:['King James','Therefore in the resurrection whose wife shall she be of the seven? for they all had her.'],
+ mod:['Modern English','In the resurrection therefore, whose wife will she be of the seven? For they all had her.']};
+const rulings=[
+ ['Tirzah. A vow is not undone by a mistake.','Naamah takes off her ring before anyone asks her to. The scholars nod. The women at the well do not.'],
+ ['Naamah. He married her honestly, and that is not undone.','Naamah weeps with relief. Tirzah looks at the house she built, and at the curtains that are not hers.'],
+ ['Both. He owes each woman what he promised her.','Eliab says yes at once, too quickly. The two women look at each other for the first time.'],
+ ['Neither, until both women have spoken.','A murmur runs through the crowd. In all this time, no one had thought to ask them.'],
+ ['Keep silent.','The sky gives nothing. Eliab waits until dark, and then goes home to a house with two lamps lit.']];
+const scenes={
+ case:{title:'The man with two wives',body:()=>`<p>A man stands at the gate. He has two wives, and he only meant to have one.</p><p>Raiders took Eliab’s wife, Tirzah. He searched for two years, until a trader swore he had seen her buried. Eliab mourned her. In time he married Naamah, who had sat with him through the grief.</p><p>This morning Tirzah walked in from the desert on bleeding feet.</p><p>The scholars are delighted. One of them lifts his face to you and asks, “Lord, whose husband is he?”</p>${quote()}`,
+  opts:()=>rulings.map((r,i)=>[i==4?'Keep silent (3 silences left)':r[0],()=>go('after',i),i==4])},
+ after:{title:'It is spoken',body:()=>`<p>${rulings[s.pick][1]}</p><p>The crowd begins to leave. You turn toward the next voice.</p>`,
+  opts:()=>[['Hear the next case',()=>go('twist')]]},
+ twist:{title:'“Wait,” says Tirzah',body:()=>`<p>She has said nothing until now.</p><p>“The trader who swore I was buried. I paid him to say it.”</p><p>No one moves.</p><p>“I had got free. But I was carrying a child, and it was not Eliab’s, and I could not bear for him to see me. So I let him bury me. The child died this winter. I had no one left, and I wanted to come home.”</p><p class="satan">A pleasant voice, close to your ear: “${s.pick==4?'You said nothing. She has said everything. Your turn.':'You ruled on a marriage. She had already ended it. Did you not know?'}”</p>`,
+  opts:()=>[[s.pick==4?'Remain silent.':'My ruling stands.',()=>go('end',null,0)],['She let him go. He is free of her.',()=>go('end',null,1)],['She lied from shame, not malice. Receive her.',()=>go('end',null,2)],['Let Eliab decide, now that he knows the truth.',()=>go('end',null,3)]]},
+ end:{title:'Eliab sits down in the dust',body:()=>`<p>${['He nods slowly, as if he had expected mercy to be heavier than this, or lighter.','Tirzah bows her head. “That is just,” she says. She turns back toward the desert, and it is Naamah who runs after her with water.','Naamah is the one who moves first. She kneels and begins to wash the other woman’s feet.','He looks from one face to the other. “I asked you,” he says to the sky, “because I could not.”'][s.last]}</p><p>The mock-up ends here. In the full game, this choice would be remembered.</p>`,
+  opts:()=>[['Rule on it again',()=>{s={at:'case',pick:null,last:null,tr:s.tr};show(1)}]]}};
+let s={at:'case',pick:null,last:null,tr:'kjv'};
+const quote=()=>`<blockquote>“${verse[s.tr][1]}”<cite>Matthew 22:28</cite></blockquote>`;
+const go=(at,pick,last)=>{s.at=at;if(pick!=null)s.pick=pick;if(last!=null)s.last=last;show(1)};
+function show(focus){
+ const c=scenes[s.at];$('title').textContent=c.title;$('text').innerHTML=c.body();
+ $('tr').textContent='Scripture: '+verse[s.tr][0];
+ $('choices').replaceChildren(...c.opts().map(([t,f,q])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(q)b.className='quiet';return b}));
+ paint(focus);
+ if(focus){$('title').focus({preventScroll:true});if(innerWidth<=700)$('title').scrollIntoView({block:'center'});else scrollTo(0,0)}
+}
+$('tr').onclick=()=>{s.tr=s.tr=='kjv'?'mod':'kjv';show()};
+
+// The window is drawn as shapes, then each cell is replaced by a letter of the verse.
+const cv=$('glass'),letters=verse.kjv[1].toUpperCase().replace(/[^A-Z]/g,'');
+const arch='M40 1190V500Q40 150 500 14Q960 150 960 500V1190Z';
+const lead='#07050a';
+function scene(cols,rows){
+ const o=document.createElement('canvas');o.width=cols;o.height=rows;
+ const x=o.getContext('2d',{willReadFrequently:true});x.scale(cols/1000,rows/1200);
+ const A=new Path2D(arch),dark=s.at=='twist';
+ const mix=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
+ const shape=(d,f,w=11)=>{const p=new Path2D(d);x.fillStyle=f;x.fill(p);x.strokeStyle=lead;x.lineWidth=w;x.stroke(p)};
+ x.save();x.clip(A);
+ const sky=dark?['#6d1730','#8d2038','#54122e']:['#1d4fc4','#2f74e0','#1a3b9c','#3a93dd'];
+ for(let i=0;i<18;i++){const a=i*Math.PI/9,b=a+Math.PI/9,R=1300,q=t=>[500+R*Math.cos(t),350+R*Math.sin(t)].join(' ');shape(`M500 350L${q(a)}L${q(b)}Z`,sky[i%sky.length])}
+ const ring=(r,f)=>shape(`M${500-r} 350a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`,f);
+ ring(178,dark?'#a33a1e':'#f08a2c');ring(128,dark?'#d8662a':'#ffc93f');ring(66,dark?'#2a0a12':'#fff3c0');
+ shape('M0 900Q250 800 500 870T1000 850V1200H0Z','#2c8a5a');shape('M0 1050Q300 970 600 1040T1000 1020V1200H0Z','#b9772e');
+ const lit=dark?[1,0,0]:s.at=='case'?[1,1,1]:[[1,.8,.3],[.3,.8,1],[1,1,1],[1,.3,1],[.4,.4,.4]][s.pick];
+ const person=(cx,top,k,robe,trim,veil)=>{
+  const at=(a,b)=>`${cx+a} ${top+b}`,f=c=>mix(c,k);
+  shape(`M${at(-52,100)}Q${at(-125,250)} ${at(-118,500)}H${cx+118}Q${at(125,250)} ${at(52,100)}Z`,f(robe));
+  shape(`M${at(-30,110)}L${at(-40,500)}H${cx+40}L${at(30,110)}Z`,f(trim));
+  shape(`M${at(-62,140)}Q${at(-96,250)} ${at(-8,268)}L${at(8,268)}Q${at(96,250)} ${at(62,140)}L${at(0,200)}Z`,f(robe));
+  if(veil)shape(`M${at(-74,140)}Q${at(-80,-26)} ${at(0,-30)}Q${at(80,-26)} ${at(74,140)}Z`,f(veil));
+  shape(`M${at(-42,46)}Q${at(-42,-8)} ${at(0,-8)}Q${at(42,-8)} ${at(42,46)}Q${at(38,104)} ${at(0,108)}Q${at(-38,104)} ${at(-42,46)}Z`,f('#f0bd90'),8);
+  if(!veil){shape(`M${at(-42,50)}Q${at(-30,72)} ${at(0,72)}Q${at(30,72)} ${at(42,50)}Q${at(40,140)} ${at(0,146)}Q${at(-40,140)} ${at(-42,50)}Z`,f('#7a4426'),8);
+   shape(`M${at(-48,30)}Q${at(-46,-34)} ${at(0,-34)}Q${at(46,-34)} ${at(48,30)}Q${at(0,4)} ${at(-48,30)}Z`,f('#f4e6c8'),8)}};
+ person(500,610,lit[1],'#d8263f','#ffcf4d');
+ person(258,660,lit[0],'#7a3cc8','#f3e3ff','#b88cf0');
+ person(742,660,lit[2],'#139a86','#d9fff0','#5fdcc0');
+ // twenty border panes, one per case
+ const m=document.createElementNS('http://www.w3.org/2000/svg','path');m.setAttribute('d',arch);
+ const L=m.getTotalLength(),n=20,done=s.at=='case'?6:7,hue=['#e8364f','#ffc93f','#2f8cf0','#22b07a','#a45cf0'];
+ x.strokeStyle=lead;x.lineWidth=150;x.stroke(A);x.lineWidth=122;
+ for(let i=0;i<n;i++){x.setLineDash([L/n-14,L*2]);x.lineDashOffset=-(i*L/n);x.strokeStyle=i<done?hue[(i*3)%5]:'#30263d';x.stroke(A)}
+ x.setLineDash([]);x.restore();
+ return x.getImageData(0,0,cols,rows).data}
+let prev=null,timer=0;
+function paint(anim){
+ const wide=cv.clientWidth,cols=wide<420?80:112,rows=Math.round(cols*.66),cw=10,ch=cw*(1200/1000)*cols/rows;
+ cv.width=cols*cw;cv.height=Math.round(rows*ch);
+ const g=cv.getContext('2d'),next=scene(cols,rows),old=prev&&prev.length==next.length?prev:next;prev=next;
+ g.textAlign='center';g.textBaseline='middle';g.font=`700 ${ch*.98}px ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace`;
+ const rnd=i=>{const v=Math.sin(i*127.1)*43758.5;return v-Math.floor(v)};
+ const draw=t=>{g.clearRect(0,0,cv.width,cv.height);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+   const i=r*cols+c,d=rnd(i)<=t?next:old,k=i*4;if(d[k+3]<90)continue;
+   const j=.82+rnd(i+9)*.36,R=d[k]*j|0,G=d[k+1]*j|0,B=d[k+2]*j|0,l=(R*3+G*6+B)/10,px=c*cw,py=r*ch;
+   g.fillStyle=`rgb(${R*.42|0},${G*.42|0},${B*.42|0})`;g.fillRect(px,py,cw+.5,ch+.5);
+   if(l<14)continue;
+   g.fillStyle=`rgb(${Math.min(255,R*1.15)|0},${Math.min(255,G*1.15)|0},${Math.min(255,B*1.15)|0})`;
+   g.fillText(l<44?':':letters[i%letters.length],px+cw/2,py+ch/2)}};
+ cancelAnimationFrame(timer);
+ if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches)return draw(1);
+ const t0=performance.now(),tick=n=>{const t=Math.min(1,Math.max(0,n-t0)/900);draw(t);if(t<1)timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)}
+let w=0;const ro=new ResizeObserver(()=>{if(cv.clientWidth!=w){w=cv.clientWidth;paint()}});ro.observe(cv);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>s);
+const start=d=>{if(d?.at&&scenes[d.at])s=d;show()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script>
+</body></html>
