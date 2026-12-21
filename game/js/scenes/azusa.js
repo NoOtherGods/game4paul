@@ -5,7 +5,7 @@ const gent=(c,i,h='bowler')=>({c,c2:dim(c,.6),pants:dim(c,.7),coat:1,tie:['#8a2f
 const lady=(c,i,h='lady')=>({c,c2:dim(c,.65),collar:'#f3ece0',hat:h,hc:['#e8dcc0','#3a2a34','#8a4a5a'][i%3],band:['#e8909a','#e8c04a','#7ab0d0'][i%3],skin:SK[i%6],hair:'#2a1a14',bun:1});
 const BX=170,BW=150,BY=112;
 SCENES.azusa={
- satan:{c:'#17151d',c2:'#0c0a10',pants:'#121017',coat:1,tie:RED,sash:0,hat:'fedora',hc:'#121017',band:RED},stage:[214,289],stageGlow:'#8a6a50',stageLight:-1,t0:0,
+ satan:{c:'#17151d',c2:'#0c0a10',pants:'#121017',coat:1,tie:RED,sash:0,hat:'fedora',hc:'#121017',band:RED},stage:[214,289],stageGlow:'#d0a888',stageLight:-1,t0:0,
  build(){
   grad(0,0,W,190,['#090c26','#101640','#1b2459','#2a3170','#443a74']);for(let i=0;i<70;i++)R(rnd(i)*W,rnd(i+80)*120,1,1,rnd(i+4)>.6?'#cfd8ff':'#6a74b0');
   // the town behind

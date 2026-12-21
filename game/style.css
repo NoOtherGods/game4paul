@@ -43,6 +43,7 @@ blockquote cite{display:block;margin-top:3px}
 .wrap canvas{position:absolute;right:16px;bottom:calc(100% - 11px);width:54px;height:58px;image-rendering:pixelated;pointer-events:none}
 .wrap.lean button{transform:rotate(-.7deg) translateX(5px);transition:transform 1.4s 1.2s}
 .fade{animation:f .7s both}@keyframes f{from{opacity:0;transform:translateY(5px)}}
+.satan #watch{display:none}
 .satan #panel{--bg:#090507;--ink:#ff5263;--btn:#260a10;--hov:#3b0f18;--hot:#ffd23f}
 .devil{display:flex;gap:18px;align-items:flex-end;margin:0 0 1em}
 .devil canvas{width:min(44vw,210px);image-rendering:pixelated;border-radius:3px;flex:none}
@@ -82,3 +83,31 @@ dialog h2{font-family:"IM Fell English",Georgia,serif}
 }
 @media(max-height:480px) and (min-aspect-ratio:1/1){#game{flex-direction:row}#panel{height:auto;width:54vw}}
 @media(prefers-reduced-motion:reduce){*,#panel{animation:none!important;transition:none!important}}
+.flash{animation:w 1.6s both}@keyframes w{from{opacity:0}to{opacity:1}}
+.white{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffdf8;color:#2a2420;padding:24px max(24px,7vw);--btn:#ece4d4;--hov:#e0d5c0;--hot:#8a5a10}
+.fall{width:min(92vw,720px);image-rendering:pixelated;mask:radial-gradient(closest-side,#000 60%,#0000)}
+.say1{min-height:150px;text-align:center;display:grid;justify-items:center;gap:8px;font-size:1.3em}
+.red{color:#a80f22;font:italic 1.5em "IM Fell English",Georgia,serif;margin:0}
+.voice{background:#fffdf8}
+.iam{width:min(100%,640px);min-height:52vh;display:flex;flex-direction:column;justify-content:center;font:clamp(23px,5.4vw,32px)/1.4 "IM Fell English",Georgia,serif}
+.iam p{margin:0 0 .8em}.iam .cite{font:17px Spectral,Georgia,serif}
+.voice button{min-width:140px;text-align:center}
+.gl{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px max(16px,4vw) 28px;--hot:#f0c25a}
+.glass{display:block;width:min(100%,calc(76dvh*.78));aspect-ratio:1000/1280;cursor:pointer}
+.cap{text-align:center;margin:0;min-height:3.2em;max-width:44ch}
+.res{max-width:1120px;margin:auto;padding:clamp(20px,4vw,48px) max(20px,5vw) 60px;--btn:#17131c;--hov:#2a2233;--hot:#f0c25a}
+.res .top{display:grid;gap:28px}
+.res .small{width:min(100%,420px);margin:0 auto 8px}
+.res .lead{margin:0;font-size:1.05em}
+.res h1{font-size:clamp(38px,8vw,60px);font-family:"IM Fell English",Georgia,serif;color:#f0c25a}
+.res h2{margin:1.3em 0 .5em;font-family:"IM Fell English",Georgia,serif;font-size:1.6em}
+.res h3{font:600 1.2em Spectral,Georgia,serif;margin:0}
+.tr{margin:0 0 .9em}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.tr summary{justify-content:flex-start;text-decoration:underline;text-underline-offset:4px}
+summary::-webkit-details-marker{display:none}
+.res ul{margin:.2em 0 1em;padding-left:1.1em}.res li{margin:0 0 .45em}
+.note{opacity:.82;font-size:.94em}
+.truth details{background:#17131c;border-radius:3px;padding:2px 14px;margin:0 0 6px}.truth i{flex:none;color:#f0c25a}.truth p{margin:.2em 0 1em}
+.end{margin-top:2em;align-items:center}
+@media(min-width:860px){.res .top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:48px}.gw{position:sticky;top:24px}.truth{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:start}.truth details{margin:0}}

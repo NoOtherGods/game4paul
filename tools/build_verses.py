@@ -89,14 +89,16 @@ def clean(t):
   kill|=set(st);t=''.join(ch for i,ch in enumerate(t) if i not in kill)
  if t.startswith('“') and t.endswith('”') and t.count('“')==1:t=t[1:-1]
  return t.strip()
-out={};bad=0
-for f in sorted(glob.glob(ROOT+'/cases/*.js')+glob.glob(ROOT+'/ending.js')):
+out={};bad=0;EXTRA=['Job 38:4','Job 38:7']
+for f in sorted(glob.glob(ROOT+'/cases/*.js')):
  for ref,kp,wp in re.findall(r"\[\[([12A-Z][\w ]* \d+:[\d-]+)(?:\|([^\]|]*)\|([^\]|]*))?\]\]",open(f).read())+[(x,'','') for l in re.findall(r"v[sa]:\[([^\]]*)\]",open(f).read()) for x in re.findall(r"'([^']+)'",l)]:
   b,c,v=re.match(r'(.+) (\d+):([\d-]+)$',ref).groups();a,z=(v.split('-')+[v])[:2];ks=[];ws=[]
   for n in range(int(a),int(z)+1):ks.append(K[kname(b),c,str(n)]);ws.append(Wb[f'{code(b)} {c}:{n}'])
   k=clean(' '.join(ks));w=clean(' '.join(ws));out[ref]=[k,w]
   if kp and kp not in k:bad=1;print('KJV part not found:',ref,'|',kp,'|',k)
   if wp and wp not in w:bad=1;print('WEB part not found:',ref,'|',wp,'|',w)
+for ref in EXTRA:
+ b,c,v=re.match(r'(.+) (\d+):(\d+)$',ref).groups();out[ref]=[clean(K[kname(b),c,v]),clean(Wb[f'{code(b)} {c}:{v}'])]
 if bad:sys.exit(1)
 open(ROOT+'/verses.js','w').write('// Made by tools/build_verses.py. King James (with Apocrypha) and World English Bible, both public domain. Do not edit by hand.\nconst VERSES='+json.dumps(dict(sorted(out.items())),ensure_ascii=False,indent=0)+';\n')
 print(len(out),'verses')

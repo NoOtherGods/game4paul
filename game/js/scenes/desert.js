@@ -99,7 +99,7 @@ SCENES.desert={
   // the bush that burns and is not burned
   if(r!=null&&r>12.5){const k=span(r,12.5,15);bloom(62,252,60,'#ffb040',k*.8);for(let i=0;i<7;i++)flame(48+i*5,266-Math.abs(i-3)*1.5,5*k,a,i);for(let i=0;i<12;i++){const p=mod(a*.6+rnd(i),1);at(k*(1-p),()=>R(62+(rnd(i+9)-.5)*40,258-p*60,1,1,'#fff0b0'))}}
   // the title, written in the sand, then taken by the wind
-  if(S.intro!=null&&S.intro<14){const q=S.intro,k=1-span(q,4.6,8);for(let z=0;z<2;z++)word('THE DESERT',156+(z?0:1),264+(z?0:1),4,z?'#5a3228':'#f2c088',k);if(k<1&&k>0)for(let i=0;i<90;i++)R(150+mod(rnd(i)*180+(q-4.6)*90*rnd(i+3),260),260+rnd(i+6)*26-(q-4.6)*5*rnd(i),3,1,'#ffd9a0')}
+  if(S.intro!=null&&S.intro<14){const q=S.intro,k=1-span(q,4.6,8);for(let z=0;z<2;z++)word('THE DESERT',180+(z?0:1),266+(z?0:1),3,z?'#5a3228':'#f2c088',k);if(k<1&&k>0)for(let i=0;i<90;i++)R(150+mod(rnd(i)*180+(q-4.6)*90*rnd(i+3),260),260+rnd(i+6)*26-(q-4.6)*5*rnd(i),3,1,'#ffd9a0')}
  },
  introShots:[[0,236,268,84],[4.4,236,262,96],[9,236,150,300],[13,236,150,300]],introLen:10.5,
  rareShots:[[0,240,150,300],[4,220,170,260],[11,170,210,190],[15,84,246,112],[20,84,244,104]],

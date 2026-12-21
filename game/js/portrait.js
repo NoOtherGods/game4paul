@@ -48,5 +48,5 @@ self.drawChess=(cv,k)=>{const G=g,bw=112,bh=84,o=mk(bw,bh);g=o.getContext('2d');
  const D='#e8e4dc',S='#c01030',black=[[0,0,'r'],[2,1,'p'],[4,0,'k'],[5,1,'p'],[3,2,'b'],[7,0,'r'],[6,2,'p'],[1,2,'n'],[4,2,'p']],red=[[4,7,'k'],[0,7,'r'],[7,7,'r'],[3,6,'b'],[2,6,'p'],[5,6,'p'],[1,5,'n'],[6,6,'p'],[3,5,'q'],[0,6,'p'],[7,6,'p'],[4,5,'p']];
  const keep=Math.max(1,Math.round(red.length*(1-k)));black.forEach(([c,r,q],i)=>pc(c,Math.min(6,r+Math.round(k*(i%4))),q,D));red.slice(0,keep).sort((a,b)=>a[1]-b[1]).forEach(p=>pc(...p,S));g=G;cv.width=bw;cv.height=bh;cv.getContext('2d').drawImage(o,0,0)};
 // one speaker's face, cut from their own sprite
-self.drawFace=(cv,o)=>{const p={...o};['d','dx','dy','lie','n','kneel','sit','item','arm2'].forEach(k=>delete p[k]);p.k=1;p.arm='down';const c=human(p);cv.width=30;cv.height=30;const x=cv.getContext('2d');x.fillStyle='#0008';x.drawImage(c,17,2,30,30,0,0,30,30)};
+self.drawFace=(cv,o)=>{const p={...o};['d','dx','dy','lie','n','kneel','sit','item','arm2'].forEach(k=>delete p[k]);p.k=1;p.arm='down';const c=human(p);cv.width=30;cv.height=30;const x=cv.getContext('2d');x.fillStyle='#0008';x.drawImage(c,18,8,30,30,0,0,30,30)};
 }

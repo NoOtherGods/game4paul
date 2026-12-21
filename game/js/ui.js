@@ -24,7 +24,7 @@ const keep=()=>store.set('save',save);
 
 // ---- scripture and speech ----
 function rich(node,s){s.split(/(\[\[[^\]]+\]\])/).forEach(p=>{const m=p.match(/^\[\[([^\]|]+)(?:\|([^\]|]*)\|([^\]|]*))?\]\]$/);if(!m)return node.append(p);const v=VERSES[m[1]];node.append(el('span',{cls:'v'},'“'+(OPT.tr=='kjv'?m[2]||v[0]:m[3]||v[1])+'” ',el('cite',{},`(${m[1]})`)))});return node}
-const quote=r=>{const v=VERSES[r],a=r.split(' '),t=v[OPT.tr=='kjv'?0:1];return el('blockquote',{},t.startsWith('“')?t:'“'+t+'”',el('cite',{},r))};
+const quote=r=>{const v=VERSES[r],a=r.split(' '),t=v[OPT.tr=='kjv'?0:1].replace(/[,;:]$/,'');return el('blockquote',{},t.startsWith('“')?t:'“'+t+'”',el('cite',{},r))};
 const paras=t=>[].concat(t).flatMap(s=>s.split('\n')).map(s=>rich(el('p'),s));
 
 // ---- the screen ----
@@ -45,16 +45,16 @@ function run(){after=null;const i=save.i;keep();if(i>=save.steps.length)return e
  const id=save.steps[i],s=CASES[id],sec=s.sec,first=ST.key!=sec;game.classList.remove('satan');
  const n=save.steps.slice(0,i).filter(x=>CASES[x].num&&CASES[x].sec==sec).length,inSec=save.steps.filter(x=>CASES[x].num&&CASES[x].sec==sec).length;
  const opening=n==0&&!save.steps.slice(0,i).some(x=>CASES[x].sec==sec);
- const rareNow=s.num&&n==(save.mode=='full'?Math.min(3,inSec-1):1)&&!save.rare.includes(sec)&&save.at=='ask'&&inSec>1;
+ const rareNow=(s.final||s.num&&n==(save.mode=='full'?Math.min(3,inSec-1):1))&&!save.rare.includes(sec)&&save.at=='ask';
  ST.cast=null;ST.speak=0;ST.satFront=0;ST.rare=null;
  const go=()=>{ST.intro=null;if(rareNow){save.rare.push(sec);keep();ST.rare=0;takeover('rare',SCENES[sec].rareLen||TUNE.rareLen,()=>{ST.rare=null;wide(0);show(id)})}else{wide(0);show(id)}};
  if(first||game.hidden)black(()=>{home.hidden=true;$('finale').hidden=true;game.hidden=false;setScene(sec);fitView();paintSec(sec);place(SECS[sec].place);soundEra(sec);body.replaceChildren();if(opening&&save.at=='ask'){ST.intro=0;takeover('intro',SCENES[sec].introLen||9,go)}else go()});else go()}
 
 function show(id){const s=CASES[id];place(s.place||SECS[s.sec].place);
- $('count').textContent=s.num?`Case ${numAt(save.i)} of ${total()}`:s.satan?'':'';
+ $('count').textContent=s.num?`Case ${numAt(save.i)} of ${total()}`:s.final?'The last question':'';
  if(save.at=='after')return reaction(id,save.picks[id]);
  if(s.satan)return satanSpeaks(id);
- const cast=T(s.cast);ST.cast=cast;ST.castT=0;
+ ST.prog=save.i/save.steps.length;const cast=T(s.cast);ST.cast=cast;ST.castT=0;
  const met=save.i>save.steps.indexOf('s-voice'),r=seeded(save.i);ST.satFront=met&&s.num&&!s.D&&r>.9?1:0;setMode('case');cam.t=0;
  const ch=()=>options(id,met&&s.num&&r<.17);
  if(s.D){const box=el('div');fresh(el('h1',{},s.t),...paras(T(s.text)),el('p',{cls:'why'},s.why),box);let k=0;const lines=T(s.lines),next=el('button',{on:()=>add()},'Let them speak');box.after(choices([next]));
@@ -64,7 +64,7 @@ function show(id){const s=CASES[id];place(s.place||SECS[s.sec].place);
  else fresh(el('h1',{},s.t),...paras(T(s.text)),...(s.vs||[]).map(quote),ch())}
 
 function options(id,lean){const s=CASES[id],o=T(s.opts),bad=lean?F(seeded(save.i+50)*(o.length-1)):-1;
- const b=o.map((q,i)=>{const w=el('div',{cls:'wrap'+(i==bad?' lean':'')},el('button',{on:()=>rule(id,i)},q[0]));if(i==bad){const c=el('canvas',{width:44,height:48,'aria-hidden':'true'}),x=c.getContext('2d');x.drawImage(human({...SAT,...(SCENES[s.sec].satan||{}),sit:1,arm:'lap',front:1}),10,14,44,48,0,0,44,48);w.append(c)}return w});
+ const b=o.map((q,i)=>{const w=el('div',{cls:'wrap'+(i==bad?' lean':'')},el('button',{on:()=>rule(id,i)},T(q[0])));if(i==bad){const c=el('canvas',{width:44,height:48,'aria-hidden':'true'}),x=c.getContext('2d');x.drawImage(human({...SAT,...(SCENES[s.sec].satan||{}),sit:1,arm:'lap',front:1}),10,14,44,48,0,0,44,48);w.append(c)}return w});
  if(s.mir&&save.mir>0)b.push(el('button',{cls:'mir',on:()=>rule(id,-2)},`Work a miracle (${save.mir} left)`));
  if(s.quiet)b.push(el('button',{cls:'quiet',disabled:save.sil<1,on:()=>rule(id,-1)},save.sil>0?`Keep silent (${save.sil} ${save.sil==1?'silence':'silences'} left)`:'You have no silences left'));
  return choices(b)}
@@ -86,7 +86,7 @@ function reaction(id,p){const s=CASES[id],o=T(s.opts)||[];const t=p==-1?T(s.quie
  const next=el('button',{on:()=>{save.i++;save.at='ask';keep();run()}},save.i+1>=save.steps.length?'Go on':'Go on');
  if(!ST.cast&&s.cast){ST.cast=T(s.cast);ST.castT=9;setMode('case')}
  const extra=T(s.then);
- fresh(el('h1',{},p==-1?'You say nothing':p==-2?'A miracle':'It is spoken'),p>=0?el('p',{cls:'old'},o[p][0]):null,...paras(t).map(x=>(x.className='fade',x)),...(extra?paras(extra):[]),...(s.va||[]).map(quote),choices([next]))}
+ fresh(el('h1',{},p==-1?'You say nothing':p==-2?'A miracle':'It is spoken'),p>=0?el('p',{cls:'old'},T(o[p][0])):null,...paras(t).map(x=>(x.className='fade',x)),...(extra?paras(extra):[]),...(s.va||[]).map(quote),choices([next]))}
 
 let pt=0;
 function satanSpeaks(id){const s=CASES[id],lines=T(s.say);game.classList.add('satan');ST.speak=1;setMode('speak');let k=0;
@@ -98,7 +98,7 @@ function satanSpeaks(id){const s=CASES[id],lines=T(s.say);game.classList.add('sa
  const add=()=>{box.querySelectorAll('p').forEach(e=>e.classList.add('old'));const p=rich(el('p',{cls:'fade'}),lines[k++]);box.append(p);if(k>=lines.length){if(s.opts){ch.replaceWith(choices([...T(s.opts).map((o,i)=>el('button',{on:()=>{save.picks[id]=i;save.at='ask';keep();box.querySelectorAll('p').forEach(e=>e.classList.add('old'));box.append(...paras(T(o[1])).map(x=>(x.className='fade',x)));document.getElementById('choices').replaceWith(choices([el('button',{on:end},'Go on')]));p2()}},o[0]))]))}else{btn.textContent=s.bye||'Go on';btn.onclick=end}}else btn.textContent='Listen';p2()};
  const p2=()=>body.scrollTo({top:body.scrollHeight,behavior:OPT.anim=='off'||FAST?'auto':'smooth'});add()}
 
-function endGame(){save.done=1;keep();store.set('done',1);black(()=>{game.hidden=true;ENDING.start()})}
+function endGame(){keep();ENDING.start()}
 
 // ---- home, new game, options ----
 const home=$('home');
@@ -108,7 +108,7 @@ function goHome(){clearInterval(pt);save=store.get('save');if(save&&!valid(save)
  home.replaceChildren(...(store.get('done')?[shadow()]:[]),el('main',{},el('h1',{},'Thy Will Be Done'),el('div',{cls:'menu'},el('button',{on:newGame},'New game'),el('button',{disabled:!save,on:()=>resume()},'Continue',el('small',{},where)),el('button',{on:openOptions},'Options'))))}
 const valid=s=>s.v==1&&Array.isArray(s.steps)&&s.steps.every(x=>CASES[x]||x.startsWith('e-'));
 function shadow(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='shadow';s.setAttribute('viewBox','-50 -52 100 100');s.setAttribute('aria-hidden','true');s.innerHTML='<path d="M0-30a5 7 0 0 1 0 14a5 7 0 0 1 0-14M-6-15H6L12 40H-12ZM5-14L15-28L38-42L33-22L44-10L30-12L32 4L20 0L16 16L6 8ZM-5-14L-15-28L-38-42L-33-22L-44-10L-30-12L-32 4L-20 0L-16 16L-6 8Z"/>';return s}
-function resume(){if(OPT.sound)soundOn(1);ST.key='';if(save.done||save.i>=save.steps.length)return black(()=>{home.hidden=true;ENDING.start(save.done?'results':'')});run()}
+function resume(){if(OPT.sound)soundOn(1);ST.key='';if(save.done||save.i>=save.steps.length)return ENDING.start(save.done?'results':'');run()}
 function newGame(){let mode='short',trad='';const old=store.get('save');
  home.replaceChildren(el('main',{},el('h2',{},'Before you begin'),
   radios('mode','How long?',[['short','Short','20 cases, about an hour'],['full','Full','41 cases, about two and a half hours']],mode,v=>mode=v),
@@ -126,4 +126,4 @@ function openOptions(){const d=$('options'),set=(k,f)=>v=>{OPT[k]=f?f(v):v;store
 $('opt').onclick=openOptions;
 document.fonts?.ready.then(()=>dirty=1);
 applyOpt();startEngine($('view'));
-{const hot=window.claude?.hot;hot?.snapshot?.(()=>({save:save&&!game.hidden?1:0}));const start=d=>{goHome();if(d?.save&&save&&!save.done)resume()};hot?.ready?hot.ready(start):start(hot?.data)}
+function boot(){const hot=window.claude?.hot;hot?.snapshot?.(()=>({save:save&&!game.hidden?1:0}));const start=d=>{goHome();if(d?.save&&save&&!save.done)resume()};hot?.ready?hot.ready(start):start(hot?.data)}

@@ -72,7 +72,7 @@ SCENES.council={
   if(!wind){const[x,y]=seats[SLEEP];for(let i=0;i<3;i++){const p=mod(a*.35+i/3,1);at(1-p,()=>{const X=x+8+p*9,Y=y-36-p*22;R(X,Y,3,1,'#e6ecff');R(X+1,Y+1,1,1,'#e6ecff');R(X,Y+2,3,1,'#e6ecff')})}}
   if(mod(t,26)>19&&mod(t,26)<24&&r==null)for(let i=0;i<12;i++)if(rnd(i+F(a*5))>.5){const s=seats[(i*5+F(a*2))%seats.length];[0,1,2].forEach(j=>R(s[0]+s[3]*-(8+j*3),s[1]-34-j*2,2,1,'#fff3c4'))}
   if(wind){bloom(240,128,90,'#fff0c0',span(r,14,16)*.7);for(let i=0;i<16;i++){const p=mod(a*.5+rnd(i),1);R(p*560-40,190+rnd(i+3)*90+Math.sin(p*9+i)*12,7,4,i%2?'#f4ecd6':'#d9c49a')}}
-  if(S.intro!=null){word('THE COUNCIL',152,10,4,'#3a1c14');word('THE COUNCIL',153,9,4,'#fff0b0')}},
+  if(S.intro!=null){word('THE COUNCIL',174,10,3,'#3a1c14');word('THE COUNCIL',175,9,3,'#fff0b0')}},
  introShots:[[0,240,40,80],[3.6,240,46,96],[8,240,150,300],[13,240,150,300]],introLen:9,
  rareShots:[[0,276,214,110],[4,276,214,110],[6,276,220,130],[9.5,360,220,170],[13,300,190,220],[16,240,150,120],[20,240,140,96]],
  shots:[[0,240,250,150],[5,276,214,130],[14,150,200,150],[20,106,190,120],[26,120,240,120],[33,240,130,150],[40,350,200,150],[47,344,196,110],[54,240,150,300],[62,240,250,150]]

@@ -25,7 +25,7 @@ SCENES.jerusalem={
   R(X+42,Y0+34,28,88,'#3a1424');R(X+38,Y0+28,36,6,'#ffd25a');for(let i=0;i<9;i++)ell(X+40+i*4,Y0+37+(i%2)*2,2,3,'#c98f3a');
   // platform and the carved wall
   for(let i=0;i<4;i++)R(X-10-i*6,152+i*4,WW+20+i*12,4,i%2?'#e0bd98':'#f0d2ae');R(X-28,168,WW+56,30,'#c99c78');wall(X-28,168,WW+56,30,'#c99c78','#e6c09a','#9a6c54',11);R(X-28,168,WW+56,2,'#ffe3bc');R(X-28,197,WW+56,2,'#7a4a40');
-  word('JERUSALEM',172,174,4,'#e6c09a');word('JERUSALEM',171,173,4,'#94644e');
+  word('JERUSALEM',189,176,3,'#e6c09a');word('JERUSALEM',188,175,3,'#94644e');
   // stairs either side
   for(let i=0;i<7;i++){R(X-28-(i+1)*5,170+i*4,5,28-i*4,'#b98a68');R(X-28-(i+1)*5,170+i*4,5,1,'#ffe0b8');R(X+WW+28+i*5,170+i*4,5,28-i*4,'#a87a5c');R(X+WW+28+i*5,170+i*4,5,1,'#f0cda4')}
   // altar
@@ -89,7 +89,7 @@ SCENES.jerusalem={
   // birds go up together
   if(this.fly){const q=r!=null?r-3:mod(t,19)-16,n=r!=null?70:13;for(let i=0;i<n;i++){const an=q*1.1+rnd(i)*6.3,x=242+Math.cos(an)*(30+q*26+rnd(i+3)*60),y=250-q*(34+rnd(i+6)*22)*(r!=null?.55:1)+Math.sin(an*1.3)*22;if(y>-5&&y<260)bird(x,y,a+i,i%3?'#e9e2ee':'#a79db4',1,i)}}
   for(let i=0;i<5;i++)bird(mod(300-a*9+i*13,W+40)-20,48+i%3*6+Math.sin(a+i)*2,a*.7,'#3a1c3a',1,i);
-  if(S.intro!=null){word('JERUSALEM',171,173,4,'#7a4a40');word('JERUSALEM',172,174,4,'#ffe3bc')}},
+  if(S.intro!=null){word('JERUSALEM',188,175,3,'#7a4a40');word('JERUSALEM',189,176,3,'#ffe3bc')}},
  introShots:[[0,242,176,110],[3.6,242,170,128],[8,242,150,300],[13,242,150,300]],introLen:9,
  rareShots:[[0,240,150,300],[3.5,236,110,190],[9,242,130,210],[14,170,190,150],[20,160,196,130]],
  shots:[[0,236,250,150],[4,380,240,140],[14,350,244,150],[18,242,140,190],[26,242,120,160],[32,92,216,140],[40,146,196,110],[45,180,220,150],[52,240,150,300],[60,300,240,160],[68,236,250,150]]
