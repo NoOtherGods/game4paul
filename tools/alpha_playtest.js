@@ -15,6 +15,6 @@ const pad=(s,n)=>String(s).padEnd(n);function test(name,f){for(const kn in KIND)
  console.log(`${pad(name,30)} ${pad(kn,20)} first ${pad((a/T*100).toFixed(0)+'%',5)} top three ${pad((c/T*100).toFixed(0)+'%',5)} | ${TR.map(t=>t+(first[t]/N*100).toFixed(0)).join(' ')} | mixed up: ${Object.entries(conf).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([q,v])=>q+' '+(v/N*100).toFixed(0)+'%').join(', ')}`)}}
 // the old game, short version, scored by its own rules
 const J=__dirname+'/../game/js/',cx=vm.createContext({});vm.runInContext(fs.readdirSync(J+'cases').sort().map(f=>fs.readFileSync(J+'cases/'+f,'utf8')).join('\n')+fs.readFileSync(J+'scoring.js','utf8')+';this.score=score;this.CASES=CASES',cx);const old=Object.keys(ANS[TR[0]]).filter(i=>i.startsWith('old-')).map(i=>i.slice(4));
-const ONLY=process.argv[4];if(!ONLY||ONLY=='old')test('OLD short game (21 cases)',(t,k)=>{const p={};old.forEach(id=>p[id]=choose(t,'old-'+id,cx.CASES[id].opts.length,k));return cx.score(p).list.map(x=>({t:x.k}))});
+const ONLY=process.argv[4];if(old.length&&(!ONLY||ONLY=='old'))test('OLD short game (21 cases)',(t,k)=>{const p={};old.forEach(id=>p[id]=choose(t,'old-'+id,cx.CASES[id].opts.length,k));return cx.score(p).list.map(x=>({t:x.k}))});
 for(const n of ONLY=='old'?[]:ONLY?ONLY.split(',').map(Number):[10,15,20,30])test(`NEW game, ${n} belief events`,(t,k)=>game(t,k,n));
 module.exports={game,ANS,TR,E,KIND};
