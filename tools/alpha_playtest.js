@@ -1,8 +1,10 @@
 // Plays thousands of games as simulated believers and reports how often the result is right.
 // node tools/alpha_playtest.js <folder of blind answers> [games per tradition]
 // The answers come from readers who saw only the stories, never the scoring table, so this test can fail.
-const fs=require('fs'),vm=require('vm'),{b,load}=require('./alpha_check.js'),dir=process.argv[2],N=+process.argv[3]||150,E=load().filter(e=>e.kind=='belief'),TR=[...b.TR].filter(t=>fs.existsSync(`${dir}/${t}.json`));
+const fs=require('fs'),vm=require('vm'),{b,load}=require('./alpha_check.js'),dir=process.argv[2],N=+process.argv[3]||150,E0=load().filter(e=>e.kind=='belief'),TR=[...b.TR].filter(t=>fs.existsSync(`${dir}/${t}.json`));
 const ANS={};TR.forEach(t=>ANS[t]=JSON.parse(fs.readFileSync(`${dir}/${t}.json`)));
+// only events every reader has answered in their present form
+const E=E0.filter(e=>TR.every(t=>ANS[t][e.id]&&ANS[t][e.id].d.length==e.o.length));console.log(E.length+' of '+E0.length+' belief events have blind answers');
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},draw=p=>{let r=rnd()*p.reduce((a,x)=>a+x,0);for(let i=0;i<p.length;i++)if((r-=p[i])<=0)return i;return p.length-1};
 const KIND={devout:{row:'d',slip:.05},ordinary:{row:'o',slip:.12},'choosing by wording':{row:'o',slip:.35}};
 const choose=(t,id,n,k)=>rnd()<k.slip?Math.floor(rnd()*n):draw(ANS[t][id][k.row]);
@@ -13,6 +15,6 @@ const pad=(s,n)=>String(s).padEnd(n);function test(name,f){for(const kn in KIND)
  console.log(`${pad(name,30)} ${pad(kn,20)} first ${pad((a/T*100).toFixed(0)+'%',5)} top three ${pad((c/T*100).toFixed(0)+'%',5)} | ${TR.map(t=>t+(first[t]/N*100).toFixed(0)).join(' ')} | mixed up: ${Object.entries(conf).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([q,v])=>q+' '+(v/N*100).toFixed(0)+'%').join(', ')}`)}}
 // the old game, short version, scored by its own rules
 const J=__dirname+'/../game/js/',cx=vm.createContext({});vm.runInContext(fs.readdirSync(J+'cases').sort().map(f=>fs.readFileSync(J+'cases/'+f,'utf8')).join('\n')+fs.readFileSync(J+'scoring.js','utf8')+';this.score=score;this.CASES=CASES',cx);const old=Object.keys(ANS[TR[0]]).filter(i=>i.startsWith('old-')).map(i=>i.slice(4));
-test('OLD short game (21 cases)',(t,k)=>{const p={};old.forEach(id=>p[id]=choose(t,'old-'+id,cx.CASES[id].opts.length,k));return cx.score(p).list.map(x=>({t:x.k}))});
-for(const n of[10,15,20,30,45])test(`NEW game, ${n} belief events`,(t,k)=>game(t,k,n));
+const ONLY=process.argv[4];if(!ONLY||ONLY=='old')test('OLD short game (21 cases)',(t,k)=>{const p={};old.forEach(id=>p[id]=choose(t,'old-'+id,cx.CASES[id].opts.length,k));return cx.score(p).list.map(x=>({t:x.k}))});
+for(const n of ONLY=='old'?[]:ONLY?ONLY.split(',').map(Number):[10,15,20,30])test(`NEW game, ${n} belief events`,(t,k)=>game(t,k,n));
 module.exports={game,ANS,TR,E,KIND};
