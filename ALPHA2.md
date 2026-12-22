@@ -1,6 +1,6 @@
 # Thy Will Be Done: Alpha 2.0 plan
 
-Status: drafted from the first playtest and the owner's 40 answers. NOT YET APPROVED. Nothing here is built.
+Status: APPROVED by the owner. Built in `alpha/`; the current game in `game/` stays as it is until 2.0 is approved.
 `DESIGN.md` still rules on anything this file does not change (tone, Satan, fairness to Oneness, no names or dedication).
 
 ## Why
@@ -13,19 +13,19 @@ First playtest (long version, about 85 minutes): liked it, with issues. The dile
 
 ## Goals
 1. A tradition result people recognize themselves in, measured before and after.
-2. No two playthroughs alike: a pool of about 120 events, chosen as you play.
+2. No two playthroughs alike: a pool of about 150 events, chosen as you play.
 3. A game that remembers your principles and makes you face where they collide.
 4. About half the reading per event, with rare debates that hit hard.
 
 ## Modes (event counts are estimates for the playtester to correct)
 | Mode | Events | Time |
 |---|---|---|
-| Short | about 15 | 20 minutes, never over 30 |
-| Moderate | about 30 to 35 | about an hour |
-| Seminary | 60 or more, every relevant question | 1.5 hours and up |
-| Until it's sure | 12 to 35 | stops when one tradition is clearly ahead |
+| Sunday School (easy) | about 15 | 20 minutes, never over 30 |
+| Bible Study (medium) | about 30 to 35 | about an hour |
+| Seminary (hard) | 60 or more, every relevant question | 1.5 hours and up |
+| Judgment Day (ends when it is sure) | 12 to 35 | stops when one tradition is clearly ahead |
 
-## The pool: about 120
+## The pool: about 150
 - About 65 that reveal belief: broad ones, plus several belonging to each of the 11 traditions, in equal measure.
 - About 45 human dilemmas and contradiction cases. Family and grief well represented.
 - About 10 big scripture debates.
@@ -74,6 +74,9 @@ Shorter, and built around the player's own contradictions and how they answered 
 - The old game is measured the same way, for the comparison.
 - Simulated believers are not people. Because players say where they come from at the end, real accuracy is measured as they play.
 - The first playtester replays the short version. Their answers are one check, not the target.
+
+- Conviction: near the end Satan lays out about six rulings and asks which three the player would die for; those count far more.
+  In Seminary, belief events also ask "certain" or "unsure".
 
 ## Order of work
 1. Principles, traditions and sources; the playtester; the old game's score.
