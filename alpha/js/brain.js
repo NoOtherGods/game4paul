@@ -47,8 +47,8 @@ const entropy=p=>-Object.values(p).reduce((a,x)=>a+(x>0?x*Math.log2(x):0),0);
 // how much an event is expected to tell us, given what we know
 function gain(ev,B){const P=eventP(ev);let h=0;ev.o.forEach((_,i)=>{let z=0;const q={};for(const t in B)z+=q[t]=B[t]*P[t][i];for(const t in q)q[t]/=z;h+=z*entropy(q)});return entropy(B)-h}
 // next belief event: the most telling, softened so games differ, and never twice the same subject in a row
-function nextBelief(pool,A,rand=Math.random,avoid=[]){const B=belief(A),used=new Set(A.map(a=>a.ev.id)),cnt={},soft={};let z=0;A.forEach(a=>cnt[a.ev.s]=(cnt[a.ev.s]||0)+1);for(const t in B)z+=soft[t]=Math.pow(B[t],.6)+.004;for(const t in soft)soft[t]/=z;
- const last=A.slice(-3).map(a=>a.ev.s);const c=pool.filter(e=>!used.has(e.id)&&!last.includes(e.s)).map(e=>[gain(e,soft)*SUBJ[e.s].w/(1+(cnt[e.s]||0)*.9)*(avoid.includes(e.id)?.35:1),e]).sort((a,b)=>b[0]-a[0]).slice(0,6);if(!c.length)return null;const w=c.map(x=>Math.pow(x[0]+1e-6,2.2)),s=w.reduce((a,b)=>a+b);let r=rand()*s;for(let i=0;i<c.length;i++)if((r-=w[i])<=0)return c[i][1];return c[0][1]}
+function nextBelief(pool,A,rand=Math.random,avoid=[],bias=()=>1){const B=belief(A),used=new Set(A.map(a=>a.ev.id)),cnt={},soft={};let z=0;A.forEach(a=>cnt[a.ev.s]=(cnt[a.ev.s]||0)+1);for(const t in B)z+=soft[t]=Math.pow(B[t],.6)+.004;for(const t in soft)soft[t]/=z;
+ const last=A.slice(-3).map(a=>a.ev.s);const c=pool.filter(e=>!used.has(e.id)&&!last.includes(e.s)).map(e=>[gain(e,soft)*SUBJ[e.s].w/(1+(cnt[e.s]||0)*.9)*(avoid.includes(e.id)?.35:1)*bias(e),e]).sort((a,b)=>b[0]-a[0]).slice(0,6);if(!c.length)return null;const w=c.map(x=>Math.pow(x[0]+1e-6,2.2)),s=w.reduce((a,b)=>a+b);let r=rand()*s;for(let i=0;i<c.length;i++)if((r-=w[i])<=0)return c[i][1];return c[0][1]}
 // what the player sees: how their rulings split. Softer than belief(), because one game is never proof
 function split(A){const B=belief(A),o={};let z=0;for(const t in B)z+=o[t]=Math.pow(B[t],.38);return Object.keys(o).map(t=>({t,name:TNAME[t],pct:o[t]/z*100,raw:B[t]})).sort((a,b)=>b.pct-a.pct)}
 if(typeof module!='undefined')module.exports={TR,TNAME,SUBJ,eventP,belief,gain,nextBelief,split,entropy};

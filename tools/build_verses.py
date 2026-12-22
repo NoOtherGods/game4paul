@@ -3,7 +3,7 @@ Usage: python3 tools/build_verses.py <folder holding KJVA.csv and web/eng-web_vp
 References look like [[Exodus 32:14]], or [[Ref|part of King James|part of World English]] to quote part of a verse.
 Parts must be exact substrings, or the build stops."""
 import csv,json,re,sys,glob,os
-S=sys.argv[1];ROOT=os.path.join(os.path.dirname(__file__),'..','game','js')
+S=sys.argv[1];ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',sys.argv[2] if len(sys.argv)>2 else 'game','js')
 K={(r[0],r[1],r[2]):r[3] for r in csv.reader(open(S+'/KJVA.csv'))}
 Wb={m[1]:m[2] for m in (re.match(r'(\S+ \d+:\d+) (.*)',l.strip()) for l in open(S+'/web/eng-web_vpl.txt',encoding='utf-8-sig')) if m}
 AB=dict(l.split('=') for l in '''Genesis=GEN
@@ -90,7 +90,7 @@ def clean(t):
  if t.startswith('“') and t.endswith('”') and t.count('“')==1:t=t[1:-1]
  return t.strip()
 out={};bad=0;EXTRA=['Job 38:4','Job 38:7']
-for f in sorted(glob.glob(ROOT+'/cases/*.js')):
+for f in sorted(glob.glob(ROOT+'/cases/*.js')+glob.glob(ROOT+'/events/*.js')+(glob.glob(ROOT+'/../../game/js/cases/*.js') if 'alpha' in ROOT else [])):
  for ref,kp,wp in re.findall(r"\[\[([12A-Z][\w ]* \d+:[\d-]+)(?:\|([^\]|]*)\|([^\]|]*))?\]\]",open(f).read())+[(x,'','') for l in re.findall(r"v[sa]:\[([^\]]*)\]",open(f).read()) for x in re.findall(r"'([^']+)'",l)]:
   b,c,v=re.match(r'(.+) (\d+):([\d-]+)$',ref).groups();a,z=(v.split('-')+[v])[:2];ks=[];ws=[]
   for n in range(int(a),int(z)+1):ks.append(K[kname(b),c,str(n)]);ws.append(Wb[f'{code(b)} {c}:{n}'])
