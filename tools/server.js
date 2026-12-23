@@ -10,7 +10,7 @@ function check(b){if(!b||!/^[0-9a-f]{32}$/.test(b.id)||!['short','full'].include
 export default{async fetch(q,env){const u=new URL(q.url),p=u.pathname;
  if(p==='/'||p==='/index.html')return html(PAGE);
  if(p==='/answers')return html(VIEW,1);
- if(ALPHA_PATH&&p===ALPHA_PATH)return html(ALPHA,1);
+ if(ALPHA_PATH&&(p==='/alpha'||p===ALPHA_PATH))return html(ALPHA,1);
  if(p==='/answers2')return html(VIEW2,1);
  if(p==='/api/save'&&q.method==='POST'){if(q.headers.get('origin')!==u.origin)return json({error:'origin'},403);const t=await q.text();if(t.length>6000)return json({error:'size'},413);let b;try{b=check(JSON.parse(t))}catch{}if(!b)return json({error:'format'},400);const now=Date.now();
   await env.DB.prepare('INSERT INTO games(id,started,updated,mode,trad,tr,picks,done)VALUES(?1,?2,?2,?3,?4,?5,?6,?7)ON CONFLICT(id)DO UPDATE SET updated=?2,picks=?6,done=max(done,?7),tr=?5').bind(b.id,now,b.mode,b.trad||'',b.tr,b.picks,b.done).run();return json({ok:1})}
