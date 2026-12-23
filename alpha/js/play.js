@@ -68,7 +68,7 @@ function director(){const M=MODES[save.mode],n=save.log.filter(l=>!l.x).length,h
 
 // ---- people ----
 const TONE=['#f0c49c','#d99a6c','#b57848','#8a5230','#6b3d22','#c98d5c'],DYE=['#7a3f3a','#3f6f8c','#5e7a4e','#7a4a8c','#a8743f','#4a5a6a','#8a5a4a','#3f7a74'],late=sc=>['azusa','vatican'].includes(sc);
-function person(c,sc,i){if(c?.raw)return c.raw;const code=c.as||c,h=n=>rnd(i*13.7+n*3.1+save.seed+(BYID[save.cur]?.t.length||0)),skin=TONE[F(h(1)*5)],d=DYE[F(h(2)*7)],o={c:d,c2:dim(d,.65),skin,hair:['#2a1c18','#4a2c26','#6b4a34','#1d1210'][F(h(3)*3)]};if(c.n)o.n=c.n;
+function person(c,sc,i){if(c?.raw)return c.raw;const code=c.as||c,h=n=>rnd(i*13.7+n*3.1+save.seed+(BYID[save.cur]?.t.length||0)),skin=TONE[F(h(1)*5)],d=DYE[(F(rnd((BYID[save.cur]?.t.length||0)*2.3+save.seed)*7)+i*3)%8],o={c:d,c2:dim(d,.65),skin,hair:['#2a1c18','#4a2c26','#6b4a34','#1d1210'][F(h(3)*3)]};if(c.n)o.n=c.n;
  const mod_=late(sc),ice=sc=='ice';
  if(code=='w'){if(mod_)Object.assign(o,{collar:'#f3ece0',bun:1},h(4)>.5?{hat:'lady',hc:'#e8dcc0'}:{});else if(ice)Object.assign(o,{apron:'#ece6da',hat:'coif',hc:'#f7f3ea'});else o.veil=['#e8d8b0','#9fc4cc','#c9a0b4','#d8c8a0'][F(h(5)*3)]}
  else if(code=='k')Object.assign(o,{k:.62,short:mod_||ice?undefined:1},mod_||ice?{pants:dim(d,.6),coat:1}:{});
@@ -99,7 +99,7 @@ function show(){const s=save.now,e=BYID[s.id]||(s.type=='clash'&&s.how=='case'?B
  if(sc!=ST.key||game.hidden)black(()=>{home.hidden=true;$('finale').hidden=true;game.hidden=false;const newSc=sc!=save.sc;save.sc=sc;if(newSc)save.stay=0;setScene(sc);fitView();paintSec(sc);place(SECS[sc].place);soundEra(sc);body.replaceChildren();
   if(!save.scenes.includes(sc)&&save.at=='ask'){save.scenes.push(sc);ST.intro=0;takeover('intro',7,()=>{ST.intro=null;start()})}else start()});else start()}
 const progress=()=>{const M=MODES[save.mode];if(save.extra!=null)return'Tie-breaker';if(M.sure)return'Event '+(seenHere()+(save.at=='ask'?1:0));const all=M.belief+M.dil+M.deb+M.rk+1;return'Event '+(seenHere()+(save.at=='ask'?1:0))+' of about '+Math.round((all+M.col*.5))};
-function castOf(e){save.cur=e.id;ST.cast=(e.c||['m']).slice(0,4).map((c,i)=>person(c,e.sc,i));ST.castT=0;setMode('case');cam.t=0;return ST.cast}
+function castOf(e){save.cur=e.id;ST.sign=!e.place||/Los Angeles/.test(e.place)?'AZUSA STREET':'MISSION';dirty=1;ST.cast=(e.c||['m']).slice(0,4).map((c,i)=>person(c,e.sc,i));ST.castT=0;setMode('case');cam.t=0;return ST.cast}
 const about=e=>{if(!e.bg)return null;const p=el('p',{cls:'bg',hidden:true},e.bg),b=el('button',{cls:'ask','aria-expanded':'false',on:()=>{p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden)}},'What is this about?');return el('div',{cls:'about'},b,p)};
 function showEvent(s){const e=BYID[s.id];place(e.place||SECS[e.sc].place);$('count').textContent=progress();if(save.at=='after')return after(e,HX.pick(e.id));
  const cast=castOf(e),n=seenHere();ST.satFront=save.met&&!e.lines&&seeded(n+3)>.93?1:0;const x=T(e.x);if(e.sc==save.sc)save.stay=(save.stay||0)+1;

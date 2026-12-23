@@ -16,7 +16,7 @@ The public site also keeps answers (no names) in a D1 database called `thy-will-
 
 ## Alpha 2.0
 
-`alpha/` is the rebuild, live at an unlisted address until it replaces version 1. It shares the drawing engine and scenes in `game/`.
+`alpha/` is the rebuild, live at an unlisted address until it replaces version 1. It has its own copy of the drawing engine and scenes in `alpha/js/gfx/`, so version 1 keeps its look.
 
 - Difficulties: Sunday School, Bible Study, Seminary, Judgment Day. 173 events, chosen as the game goes by what would tell the traditions apart, and by contradictions in the player's own rulings.
 - `alpha/js/brain.js` holds where each tradition stands on 39 subjects, and does the scoring. `alpha/js/events/` holds the events.
