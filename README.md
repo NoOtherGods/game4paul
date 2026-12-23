@@ -18,17 +18,20 @@ The public site also keeps answers (no names) in a D1 database called `thy-will-
 
 `alpha/` is the rebuild, live at an unlisted address until it replaces version 1. It shares the drawing engine and scenes in `game/`.
 
-- Difficulties: Sunday School, Bible Study, Seminary, Judgment Day. 145 events, chosen as the game goes by what would tell the traditions apart, and by contradictions in the player's own rulings.
-- `alpha/js/brain.js` holds where each tradition stands on 29 subjects, and does the scoring. `alpha/js/events/` holds the events.
-- `node tools/alpha_check.js` checks the events. `node tools/alpha_playtest.js tools/blind2 120 23` plays simulated games using answers from AI readers who could not see the scoring.
+- Difficulties: Sunday School, Bible Study, Seminary, Judgment Day. 173 events, chosen as the game goes by what would tell the traditions apart, and by contradictions in the player's own rulings.
+- `alpha/js/brain.js` holds where each tradition stands on 39 subjects, and does the scoring. `alpha/js/events/` holds the events.
+- A contradiction is only raised when a principle was kept with at least as much at stake as when it was let go. Each ruling carries that weight, for example `truth+2`.
+- `node tools/alpha_check.js` checks the events. `node tools/reading_level.js` fails if any passage is above 10th grade.
+- `node tools/alpha_playtest.js tools/blind3 120 23` plays simulated games, using answers from AI readers who could not see the scoring. Add `sure` at the end to see how often a clear result is right.
+- What rabbis and church fathers argued is put in plain words, never as a quotation, with the source named in the background note.
 
-Fresh-reader results (`tools/blind2`, wording choices only fixed afterwards), right first time / in the top three:
+Fresh-reader results (`tools/blind3`), right first time / in the top three. The scoring was not adjusted afterwards. About fifteen choices were reworded or added after these readers answered.
 
 | Belief events | Devout member | Ordinary member |
 |---|---|---|
 | Version 1's short game (earlier readers) | 46% / 79% | 28% / 59% |
-| 11 | 76% / 96% | 59% / 85% |
-| 23 | 84% / 98% | 65% / 93% |
-| 45 | 86% / 100% | 67% / 93% |
+| 11 | 85% / 98% | 66% / 90% |
+| 23 | 93% / 99% | 74% / 94% |
+| 45 | 95% / 99% | 75% / 94% |
 
-These are simulations, not people. Weakest: Lutheran, Catholic, Reformed and Anglican.
+These are simulations, not people. Weakest: ordinary Reformed, Anabaptist and Anglican members.

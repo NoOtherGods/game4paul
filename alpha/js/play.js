@@ -6,7 +6,7 @@ let save=null;
 const BYID={};EV.forEach(e=>BYID[e.id]=e);
 // belief: how many belief events; dil: dilemmas; deb: big debates before the reckoning; col: collisions; die, sure: conviction
 const MODES={
- sunday:{n:'Sunday School',d:'Quick and kind. One big debate, and one reckoning.',belief:10,dil:3,deb:1,col:1,rk:1,sil:2,mir:1},
+ sunday:{n:'Sunday School',d:'Quick and kind. One big debate, and one reckoning.',belief:10,dil:4,deb:1,col:1,rk:1,sil:2,mir:1},
  study:{n:'Bible Study',d:'Takes its time. It will start to notice things about you.',belief:21,dil:8,deb:2,col:3,rk:1,sil:3,mir:2},
  seminary:{n:'Seminary',d:'The full gauntlet. It argues back.',belief:42,dil:14,deb:6,col:5,rk:2,sil:5,mir:2,hard:1},
  judgment:{n:'Judgment Day',d:'It goes on until it is sure of you.',belief:30,dil:6,deb:1,col:2,rk:1,sil:3,mir:2,sure:1}};
@@ -24,9 +24,19 @@ const SECS={
 const seeded=n=>rnd(n*7.7+save.seed),count=k=>save.log.filter(l=>BYID[l.id]?.kind==k&&!l.x).length,T=v=>typeof v=='function'?v(HX):v;
 const optOf=(id,p)=>BYID[id]?.o[p];
 function answers(){const A=[];save.log.forEach(l=>{const e=BYID[l.id];if(l.x){const[s,pos]=l.x,ks=Object.keys(SUBJ[s].p);A.push({ev:{id:'x'+s+pos,s,o:ks.map(k=>['','',k])},pick:ks.indexOf(pos),k:1.6,from:l.id})}else if(e?.s&&l.pick>=0&&e.o[l.pick][2])A.push({ev:e,pick:l.pick,k:l.k??1})});return A}
-function tags(){const P={};for(const k in PRIN)P[k]={y:[],n:[]};save.log.forEach(l=>{const e=BYID[l.id];if(!e||l.pick<0||l.x)return;const t=e.tags?e.tags[l.pick]:e.kind=='belief'?'':e.o[l.pick][e.kind=='debate'||e.kind=='reckoning'?3:2];(typeof t=='string'?t:'').split(' ').forEach(x=>{const m=x.match(/^(\w+)([+-])$/);if(m&&P[m[1]])P[m[1]][m[2]=='+'?'y':'n'].push(l.id)})});return P}
-const HX={pick:id=>save.log.find(l=>l.id==id)?.pick,said:id=>{const p=HX.pick(id);return p>=0?optOf(id,p)[0]:p==-1?'(nothing)':'(a miracle)'},title:id=>BYID[id].t,b:s=>{const a=answers().filter(a=>a.ev.s==s);return a.length?a[a.length-1].ev.o[a[a.length-1].pick][2]:undefined},p:k=>{const t=tags()[k];return[t.y.length,t.n.length]}};
-const collisions=()=>{const P=tags(),o=[];for(const p in P)if(P[p].y.length&&P[p].n.length&&!save.res.some(r=>r.p==p)){const a=P[p].y[P[p].y.length-1],b=P[p].n[P[p].n.length-1],i=save.log.findIndex(l=>l.id==a),j=save.log.findIndex(l=>l.id==b);o.push({p,a:i<j?a:b,b:i<j?b:a})}return o};
+function tags(){const P={};for(const k in PRIN)P[k]={y:[],n:[],w:{}};save.log.forEach(l=>{const e=BYID[l.id];if(!e||l.pick<0||l.x)return;const t=e.tags?e.tags[l.pick]:e.kind=='belief'?'':e.o[l.pick][e.kind=='debate'||e.kind=='reckoning'?3:2];(typeof t=='string'?t:'').split(' ').forEach(x=>{const m=x.match(/^(\w+)([+-])(\d)$/);if(m&&P[m[1]]){P[m[1]][m[2]=='+'?'y':'n'].push(l.id);P[m[1]].w[l.id]=+m[3]}})});return P}
+const HX={pick:id=>save.log.find(l=>l.id==id)?.pick,said:id=>{const p=HX.pick(id);return p>=0?optOf(id,p)[0]:p==-1?'(nothing)':p==-2?'(a miracle)':'(something else)'},title:id=>BYID[id].t,b:s=>{const a=answers().filter(a=>a.ev.s==s);return a.length?a[a.length-1].ev.o[a[a.length-1].pick][2]:undefined},p:k=>{const t=tags()[k];return[t.y.length,t.n.length]},clash:()=>collisions()[0]};
+// Two rulings only clash if the principle was kept when at least as much was at stake as when it was let go.
+// (Lying to save nine lives, and then telling a wife the truth, is not a contradiction. Refusing to lie even then, and later hiding something small, is.)
+const clashOf=P=>{let best=null;for(const a of P.y)for(const b of P.n)if(a!=b&&P.w[a]>=P.w[b]){const g=P.w[a]-P.w[b];if(!best||g>best.g)best={a,b,g}}return best};
+const collisions=()=>{const P=tags(),o=[],at=i=>save.log.findIndex(l=>l.id==i);for(const p in P){if(save.res.some(r=>r.p==p))continue;const c=clashOf(P[p]);if(c)o.push({p,g:c.g,...(at(c.a)<at(c.b)?{a:c.a,b:c.b}:{a:c.b,b:c.a})})}return o.sort((x,y)=>y.g-x.g)};
+
+// Would this case put something they have already ruled to a fair test? (Some answer here would clash with it.)
+const TAGS=e=>e.o.flatMap(o=>[...(typeof o[2]=='string'?o[2]:'').matchAll(/(\w+)([+-])(\d)/g)].map(m=>({p:m[1],s:m[2],w:+m[3]})));
+const tests=(e,P=tags())=>{const done=new Set(save.res.map(r=>r.p));return TAGS(e).filter(m=>P[m.p]&&!done.has(m.p)&&(m.s=='-'?P[m.p].y.some(i=>P[m.p].w[i]>=m.w):P[m.p].n.some(i=>P[m.p].w[i]<=m.w))).length};
+
+// Half of a possible contradiction has been said, and nobody has asked about the other half yet.
+const ripe=k=>!EV.some(e=>e.kind=='reckoning'&&e.rank>5&&e.when(HX))&&RKS.some(([a,b])=>k==a&&HX.b(b)&&!HX.b(a)||k==b&&HX.b(a)&&!HX.b(b));
 
 // ---- who comes next ----
 const COLLECT=location.hostname.endsWith('.pages.dev')||/[?&]collect/.test(location.search);let sent='';
@@ -36,9 +46,9 @@ const old=()=>store.get('seen')||[];
 function director(){const M=MODES[save.mode],n=save.log.filter(l=>!l.x).length,here=save.sc,stay=save.stay||0,used=new Set(save.log.map(l=>l.id)),free=k=>EV.filter(e=>e.kind==k&&!used.has(e.id));
  if(save.extra){const e=nextBelief(free('belief'),answers(),Math.random,old());save.extra--;return e?{type:'event',id:e.id}:{type:'results'}}
  if(save.extra===0)return{type:'results'};
- const pick=l=>{const w=l.map(e=>(old().includes(e.id)?.3:1)*(e.sc==here&&stay<4?2.4:1)),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<l.length;i++)if((r-=w[i])<=0)return l[i];return l[0]};
+ const P0=tags(),pick=l=>{const w=l.map(e=>(old().includes(e.id)?.3:1)*(e.sc==here&&stay<4?2.4:1)*(e.kind=='dilemma'&&n>0?1+14*tests(e,P0):1)),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<l.length;i++)if((r-=w[i])<=0)return l[i];return l[0]};
  const nb=count('belief'),nd=count('dilemma'),ng=count('debate'),nc=save.res.length,sure=M.sure&&nb>=11&&split(answers())[0].raw>.93,goal=sure?nb:M.belief,prog=sure?1:nb/M.belief;
- if(n==0)return{type:'event',id:pick(free('dilemma').filter(e=>!e.fixed&&!e.mir)).id};
+ if(n==0)return{type:'event',id:pick(free('dilemma').filter(e=>!e.fixed&&!e.mir&&TAGS(e).length>1)).id};
  if(!save.note&&n>=1){save.note=1;return{type:'note'}}
  if(n>=3&&!used.has('voice'))return{type:'event',id:'voice'};
  if(used.has('voice')&&!save.met){save.met=1;return{type:'satan',what:'voice'}}
@@ -49,7 +59,9 @@ function director(){const M=MODES[save.mode],n=save.log.filter(l=>!l.x).length,h
  if(prog>.3&&nc<Math.round(M.col*Math.min(1,(prog-.2)/.65)+.2)&&save.last!='clash'){const c=collisions()[0];if(c){const how=['case','satan','person'][(save.hows+F(save.seed))%3];save.hows++;if(how=='satan')save.vis++;return{type:'clash',how,...c}}}
  if(ng<M.deb&&prog>=(ng+1)/(M.deb+1)*.9&&save.last!='debate'){const B=belief(answers()),l=free('debate').filter(e=>!e.late||B.P+B.U>.25);const g=l.map(e=>[e.s?gain(e,B):.12+Math.random()*.2,e]).sort((a,b)=>b[0]-a[0]);return{type:'event',id:g[Math.min(g.length-1,Math.floor(Math.random()*3))][1].id}}
  if(nb<goal){if(nd<M.dil&&nd<prog*M.dil*1.05+.6&&save.last!='dilemma'&&n%2==0)return{type:'event',id:pick(free('dilemma').filter(e=>!e.fixed)).id};
-  const e=nextBelief(free('belief'),answers(),Math.random,old(),e=>e.sc==here?(stay<4?1.7:.5):1);if(e)return{type:'event',id:e.id}}
+  const e=nextBelief(free('belief'),answers(),Math.random,old(),e=>(e.sc==here?(stay<4?1.7:.5):1)*(prog>.35&&ripe(e.s)?1.9:1));if(e)return{type:'event',id:e.id}}
+ // nothing has clashed all game: one or two more cases, picked to put something they said to the test
+ if(!save.res.length&&(save.hunt||0)<2){const l=free('dilemma').filter(e=>!e.fixed&&tests(e,P0));if(l.length&&!collisions().length&&!EV.some(e=>e.kind=='reckoning'&&e.when(HX))){save.hunt=(save.hunt||0)+1;return{type:'event',id:pick(l).id}}}
  if(count('reckoning')<M.rk){const l=EV.filter(e=>e.kind=='reckoning'&&!used.has(e.id)&&e.when(HX)).sort((a,b)=>b.rank-a.rank);if(l.length)return{type:'event',id:l[0].id};if(!count('reckoning')&&!save.sub){save.sub=1;const d=free('debate').filter(e=>e.s&&!e.late);if(d.length)return{type:'event',id:d[Math.floor(Math.random()*d.length)].id}}}
  if(!save.die)return{type:'die'};
  return{type:'end'}}
@@ -98,19 +110,21 @@ function silent(f){let armed=0;const b=el('button',{cls:'quiet',disabled:save.si
 function opts(e){const lean=save.met&&!e.lines&&seeded(seenHere()+50)<.13?F(seeded(seenHere()+9)*(e.o.length-1)):-1;
  const b=e.o.map((q,i)=>{const w=el('div',{cls:'wrap'+(i==lean?' lean':'')},el('button',{on:()=>rule(e,i)},q[0]));if(i==lean){const c=el('canvas',{width:44,height:48,'aria-hidden':'true'});c.getContext('2d').drawImage(human({...SAT,...(SCENES[e.sc].satan||{}),sit:1,arm:'lap',front:1}),10,14,44,48,0,0,44,48);w.append(c)}return w});
  if(e.mine)b.push(el('button',{cls:'quiet',on:()=>rule(e,-3)},'This is not my fight'));
+ if(e.kind=='belief')b.push(el('button',{cls:'quiet',on:()=>rule(e,-4)},'None of these is what I would say'));
  if(e.mir&&save.mir>0)b.push(el('button',{cls:'mir',on:()=>rule(e,-2)},`Work a miracle (${save.mir} left)`));
  if(e.kind!='reckoning')b.push(silent(()=>rule(e,-1)));return choices(b)}
-function rule(e,p){const l={id:e.id,pick:p};if(p==-3)l.k=0;save.log.push(l);if(p==-1)save.sil--;if(p==-2){save.mir--;save.plea={id:e.id,at:seenHere()+4}}
+function rule(e,p){const l={id:e.id,pick:p};if(p<=-3)l.k=0;save.log.push(l);if(p==-1)save.sil--;if(p==-2){save.mir--;save.plea={id:e.id,at:seenHere()+4}}
  const t=p>=0&&e.o[p][3];if(typeof t=='string')t.split(' ').forEach(x=>{if(x.startsWith('x:')){const[,s,pos]=x.split(':');save.log.push({id:e.id,pick:p,x:[s,pos]})}});
  if(e.kind=='reckoning')save.res.push({p:null,rk:e.id,a:null,b:null,how:t.includes('distinct')?'why':t.includes('accept')?'accept':'chose',why:e.o[p][0]});
  save.at='after';keep();look(p);after(e,p)}
 function look(p){ST.up=TUNE.lookUp*(p==-1?1.4:1);ST.upKind=p==-1?'silence':p==-2?'miracle':'rule';ST.satFront=0;setMode('look');setTimeout(()=>{if(ST.mode=='look')setMode('case')},4200)}
 const HUSH=['They wait for as long as they can. Then they do what they would have done if they had never asked, and always wonder.','Nothing comes. They look at each other, and find that they had been hoping you would take it out of their hands.','It is very quiet. One of them says that this is an answer. The other one says that it is not.'];
+const NONE=['You say it in your own words. They listen, and nobody writes it down. It will not be counted either way.','It was none of those. You tell them so, and they look relieved. It will not be counted either way.','You shake your head at all of it, and begin again. It will not be counted either way.'];
 const PASS=['You leave it with them. It is a real question, and somebody else has been carrying it for a long time.','You let this one go by. They seem a little surprised that they are allowed to settle it.','They nod. It mattered to them more than it did to you, and they had half known it.'];
-function after(e,p){if(!ST.cast)castOf(e),ST.castT=9;const t=p==-1?HUSH[seenHere()%3]:p==-2?e.mir[0]:p==-3?PASS[seenHere()%3]:e.o[p][1],go_=el('button',{on:next},'Go on');
+function after(e,p){if(!ST.cast)castOf(e),ST.castT=9;const t=p==-1?HUSH[seenHere()%3]:p==-2?e.mir[0]:p==-3?PASS[seenHere()%3]:p==-4?NONE[seenHere()%3]:e.o[p][1],go_=el('button',{on:next},'Go on');
  const l=save.log.find(l=>l.id==e.id&&!l.x),sure=MODES[save.mode].hard&&e.kind=='belief'&&p>=0&&l.k==null;
  const row=sure?choices([el('button',{on:()=>{l.k=1.8;keep();next()}},'I am certain of that'),el('button',{on:()=>{l.k=1;keep();next()}},'That is what I think'),el('button',{on:()=>{l.k=.4;keep();next()}},'I was not sure')]):choices([go_]);
- fresh(el('h1',{},p==-1?'You say nothing':p==-2?'A miracle':p==-3?'You let it pass':'It is spoken'),p>=0?el('p',{cls:'old'},e.o[p][0]):null,paras(t).map(x=>(x.className='fade',x)),row)}
+ fresh(el('h1',{},p==-1?'You say nothing':p==-2?'A miracle':p==-3?'You let it pass':p==-4?'Something else':'It is spoken'),p>=0?el('p',{cls:'old'},e.o[p][0]):null,paras(t).map(x=>(x.className='fade',x)),row)}
 function showNote(){ST.cast=null;setMode('tour');$('count').textContent='';fresh(el('h1',{},'Before you go on'),el('p',{},`You do not have to answer. You may keep silent ${save.sil==1?'once':save.sil==2?'twice':save.sil+' times'} in this game. Silence is a real ruling, and people will live with it.`),el('p',{},`And ${save.mir==1?'once':'twice'}, when someone is in real trouble, you may work a miracle. The choice will appear when it can be done. People talk about miracles. Someone will hear.`),choices([el('button',{on:next},'I understand')]))}
 
 // ---- him ----

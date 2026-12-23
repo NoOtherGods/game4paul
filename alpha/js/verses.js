@@ -1,8 +1,24 @@
 // Made by tools/build_verses.py. King James (with Apocrypha) and World English Bible, both public domain. Do not edit by hand.
 const VERSES={
+"1 Corinthians 10:17": [
+"For we being many are one bread, and one body: for we are all partakers of that one bread.",
+"Because there is one loaf of bread, we, who are many, are one body; for we all partake of the one loaf of bread."
+],
 "1 Corinthians 11:27": [
 "Wherefore whosoever shall eat this bread, and drink this cup of the Lord, unworthily, shall be guilty of the body and blood of the Lord.",
 "Therefore whoever eats this bread or drinks the Lord’s cup in a way unworthy of the Lord will be guilty of the body and the blood of the Lord."
+],
+"1 Corinthians 11:28": [
+"But let a man examine himself, and so let him eat of that bread, and drink of that cup.",
+"But let a man examine himself, and so let him eat of the bread and drink of the cup."
+],
+"1 Corinthians 13:10": [
+"But when that which is perfect is come, then that which is in part shall be done away.",
+"but when that which is complete has come, then that which is partial will be done away with."
+],
+"1 Corinthians 13:8": [
+"Charity never faileth: but whether there be prophecies, they shall fail; whether there be tongues, they shall cease; whether there be knowledge, it shall vanish away.",
+"Love never fails. But where there are prophecies, they will be done away with. Where there are various languages, they will cease. Where there is knowledge, it will be done away with."
 ],
 "1 Corinthians 14:34": [
 "Let your women keep silence in the churches: for it is not permitted unto them to speak; but they are commanded to be under obedience, as also saith the law.",
@@ -12,9 +28,33 @@ const VERSES={
 "For as in Adam all die, even so in Christ shall all be made alive.",
 "For as in Adam all die, so also in Christ all will be made alive."
 ],
+"1 Corinthians 4:4": [
+"For I know nothing by myself; yet am I not hereby justified: but he that judgeth me is the Lord.",
+"For I know nothing against myself. Yet I am not justified by this, but he who judges me is the Lord."
+],
 "1 Corinthians 4:7": [
 "For who maketh thee to differ from another? and what hast thou that thou didst not receive? now if thou didst receive it, why dost thou glory, as if thou hadst not received it?",
 "For who makes you different? And what do you have that you didn’t receive? But if you did receive it, why do you boast as if you had not received it?"
+],
+"1 John 1:8": [
+"If we say that we have no sin, we deceive ourselves, and the truth is not in us.",
+"If we say that we have no sin, we deceive ourselves, and the truth is not in us."
+],
+"1 John 2:2": [
+"And he is the propitiation for our sins: and not for ours only, but also for the sins of the whole world.",
+"And he is the atoning sacrifice for our sins, and not for ours only, but also for the whole world."
+],
+"1 John 3:9": [
+"Whosoever is born of God doth not commit sin; for his seed remaineth in him: and he cannot sin, because he is born of God.",
+"Whoever is born of God doesn’t commit sin, because his seed remains in him, and he can’t sin, because he is born of God."
+],
+"1 John 5:13": [
+"These things have I written unto you that believe on the name of the Son of God; that ye may know that ye have eternal life, and that ye may believe on the name of the Son of God.",
+"These things I have written to you who believe in the name of the Son of God, that you may know that you have eternal life, and that you may continue to believe in the name of the Son of God."
+],
+"1 Peter 3:4": [
+"But let it be the hidden man of the heart, in that which is not corruptible, even the ornament of a meek and quiet spirit, which is in the sight of God of great price.",
+"but from the hidden person of the heart, in the incorruptible adornment of a gentle and quiet spirit, which is very precious in God’s sight."
 ],
 "1 Samuel 15:11": [
 "It repenteth me that I have set up Saul to be king: for he is turned back from following me, and hath not performed my commandments. And it grieved Samuel; and he cried unto the Lord all night.",
@@ -24,9 +64,21 @@ const VERSES={
 "And also the Strength of Israel will not lie nor repent: for he is not a man, that he should repent.",
 "Also the Strength of Israel will not lie nor repent; for he is not a man, that he should repent."
 ],
+"1 Samuel 16:7": [
+"But the Lord said unto Samuel, Look not on his countenance, or on the height of his stature; because I have refused him: for the Lord seeth not as man seeth; for man looketh on the outward appearance, but the Lord looketh on the heart.",
+"But Yahweh said to Samuel, “Don’t look on his face, or on the height of his stature, because I have rejected him; for I don’t see as man sees. For man looks at the outward appearance, but Yahweh looks at the heart.”"
+],
+"1 Timothy 2:4": [
+"Who will have all men to be saved, and to come unto the knowledge of the truth.",
+"who desires all people to be saved and come to full knowledge of the truth."
+],
 "1 Timothy 2:5": [
 "For there is one God, and one mediator between God and men, the man Christ Jesus;",
 "For there is one God and one mediator between God and men, the man Christ Jesus,"
+],
+"2 Corinthians 6:17": [
+"Wherefore come out from among them, and be ye separate, saith the Lord, and touch not the unclean thing; and I will receive you,",
+"Therefore ‘Come out from among them, and be separate,’ says the Lord. Touch no unclean thing. I will receive you."
 ],
 "2 Maccabees 12:44": [
 "For if he had not hoped that they that were slain should have risen again, it had been superfluous and vain to pray for the dead.",
@@ -67,6 +119,10 @@ const VERSES={
 "Acts 2:38": [
 "Then Peter said unto them, Repent, and be baptized every one of you in the name of Jesus Christ for the remission of sins, and ye shall receive the gift of the Holy Ghost.",
 "Peter said to them, Repent and be baptized, every one of you, in the name of Jesus Christ for the forgiveness of sins, and you will receive the gift of the Holy Spirit."
+],
+"Acts 2:39": [
+"For the promise is unto you, and to your children, and to all that are afar off, even as many as the Lord our God shall call.",
+"For the promise is to you and to your children, and to all who are far off, even as many as the Lord our God will call to himself."
 ],
 "Acts 4:12": [
 "Neither is there salvation in any other: for there is none other name under heaven given among men, whereby we must be saved.",
@@ -208,6 +264,10 @@ const VERSES={
 "When the morning stars sang together, and all the sons of God shouted for joy?",
 "when the morning stars sang together, and all the sons of God shouted for joy?"
 ],
+"John 10:15": [
+"As the Father knoweth me, even so know I the Father: and I lay down my life for the sheep.",
+"even as the Father knows me, and I know the Father. I lay down my life for the sheep."
+],
 "John 10:28": [
 "And I give unto them eternal life; and they shall never perish, neither shall any man pluck them out of my hand.",
 "I give eternal life to them. They will never perish, and no one will snatch them out of my hand."
@@ -219,6 +279,14 @@ const VERSES={
 "John 15:13": [
 "Greater love hath no man than this, that a man lay down his life for his friends.",
 "Greater love has no one than this, that someone lay down his life for his friends."
+],
+"John 15:16": [
+"Ye have not chosen me, but I have chosen you, and ordained you, that ye should go and bring forth fruit, and that your fruit should remain: that whatsoever ye shall ask of the Father in my name, he may give it you.",
+"You didn’t choose me, but I chose you and appointed you, that you should go and bear fruit, and that your fruit should remain; that whatever you will ask of the Father in my name, he may give it to you."
+],
+"John 17:21": [
+"That they all may be one; as thou, Father, art in me, and I in thee, that they also may be one in us: that the world may believe that thou hast sent me.",
+"that they may all be one; even as you, Father, are in me, and I in you, that they also may be one in us; that the world may believe that you sent me."
 ],
 "John 17:24": [
 "Father, I will that they also, whom thou hast given me, be with me where I am; that they may behold my glory, which thou hast given me: for thou lovedst me before the foundation of the world.",
@@ -256,6 +324,10 @@ const VERSES={
 "Our fathers have sinned, and are not; and we have borne their iniquities.",
 "Our fathers sinned, and are no more. We have borne their iniquities."
 ],
+"Leviticus 10:1": [
+"And Nadab and Abihu, the sons of Aaron, took either of them his censer, and put fire therein, and put incense thereon, and offered strange fire before the Lord, which he commanded them not.",
+"Nadab and Abihu, the sons of Aaron, each took his censer, and put fire in it, and laid incense on it, and offered strange fire before Yahweh, which he had not commanded them."
+],
 "Leviticus 19:12": [
 "And ye shall not swear by my name falsely, neither shalt thou profane the name of thy God: I am the Lord.",
 "You shall not swear by my name falsely, and profane the name of your God. I am Yahweh."
@@ -263,6 +335,10 @@ const VERSES={
 "Leviticus 19:18": [
 "Thou shalt not avenge, nor bear any grudge against the children of thy people, but thou shalt love thy neighbour as thyself: I am the Lord.",
 "You shall not take vengeance, nor bear any grudge against the children of your people; but you shall love your neighbor as yourself. I am Yahweh."
+],
+"Luke 14:21": [
+"So that servant came, and shewed his lord these things. Then the master of the house being angry said to his servant, Go out quickly into the streets and lanes of the city, and bring in hither the poor, and the maimed, and the halt, and the blind.",
+"That servant came, and told his lord these things. Then the master of the house, being angry, said to his servant, ‘Go out quickly into the streets and lanes of the city, and bring in the poor, maimed, blind, and lame.’"
 ],
 "Luke 1:43": [
 "And whence is this to me, that the mother of my Lord should come to me?",
@@ -312,6 +388,10 @@ const VERSES={
 "And these shall go away into everlasting punishment: but the righteous into life eternal.",
 "These will go away into eternal punishment, but the righteous into eternal life."
 ],
+"Matthew 26:27": [
+"And he took the cup, and gave thanks, and gave it to them, saying, Drink ye all of it;",
+"He took the cup, gave thanks, and gave to them, saying, All of you drink it,"
+],
 "Matthew 26:52": [
 "Then said Jesus unto him, Put up again thy sword into his place: for all they that take the sword shall perish with the sword.",
 "Then Jesus said to him, Put your sword back into its place, for all those who take the sword will die by the sword."
@@ -327,6 +407,10 @@ const VERSES={
 "Matthew 5:44": [
 "But I say unto you, Love your enemies, bless them that curse you, do good to them that hate you, and pray for them which despitefully use you, and persecute you;",
 "But I tell you, love your enemies, bless those who curse you, do good to those who hate you, and pray for those who mistreat you and persecute you,"
+],
+"Matthew 5:48": [
+"Be ye therefore perfect, even as your Father which is in heaven is perfect.",
+"Therefore you shall be perfect, just as your Father in heaven is perfect."
 ],
 "Numbers 23:19": [
 "God is not a man, that he should lie; neither the son of man, that he should repent: hath he said, and shall he not do it? or hath he spoken, and shall he not make it good?",
@@ -352,6 +436,10 @@ const VERSES={
 "Thine eyes did see my substance, yet being unperfect; and in thy book all my members were written, which in continuance were fashioned, when as yet there was none of them.",
 "Your eyes saw my body. In your book they were all written, the days that were ordained for me, when as yet there were none of them."
 ],
+"Psalms 150:4": [
+"Praise him with the timbrel and dance: praise him with stringed instruments and organs.",
+"Praise him with tambourine and dancing! Praise him with stringed instruments and flute!"
+],
 "Psalms 49:7": [
 "None of them can by any means redeem his brother, nor give to God a ransom for him:",
 "none of them can by any means redeem his brother, nor give God a ransom for him."
@@ -368,6 +456,10 @@ const VERSES={
 "And the smoke of their torment ascendeth up for ever and ever: and they have no rest day nor night, who worship the beast and his image, and whosoever receiveth the mark of his name.",
 "The smoke of their torment goes up forever and ever. They have no rest day and night, those who worship the beast and his image, and whoever receives the mark of his name."
 ],
+"Romans 11:33": [
+"O the depth of the riches both of the wisdom and knowledge of God! how unsearchable are his judgments, and his ways past finding out!",
+"Oh the depth of the riches both of the wisdom and the knowledge of God! How unsearchable are his judgments, and his ways past tracing out!"
+],
 "Romans 13:4": [
 "For he is the minister of God to thee for good. But if thou do that which is evil, be afraid; for he beareth not the sword in vain: for he is the minister of God, a revenger to execute wrath upon him that doeth evil.",
 "for he is a servant of God to you for good. But if you do that which is evil, be afraid, for he doesn’t bear the sword in vain; for he is a servant of God, an avenger for wrath to him who does evil."
@@ -379,6 +471,10 @@ const VERSES={
 "Romans 7:19": [
 "For the good that I would I do not: but the evil which I would not, that I do.",
 "For the good which I desire, I don’t do; but the evil which I don’t desire, that I practice."
+],
+"Romans 8:16": [
+"The Spirit itself beareth witness with our spirit, that we are the children of God:",
+"The Spirit himself testifies with our spirit that we are children of God;"
 ],
 "Romans 8:39": [
 "Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.",
