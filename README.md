@@ -23,9 +23,10 @@ The public site also keeps answers (no names) in a D1 database called `thy-will-
 - A contradiction is only raised when a principle was kept with at least as much at stake as when it was let go. Each ruling carries that weight, for example `truth+2`.
 - `node tools/alpha_check.js` checks the events. `node tools/reading_level.js` fails if any passage is above 10th grade.
 - `node tools/alpha_playtest.js tools/blind3 120 23` plays simulated games, using answers from AI readers who could not see the scoring. Add `sure` at the end to see how often a clear result is right.
+- There is no word limit. A story has to say who these people are, where they are, what is at stake and what is being asked, without the "What is this about?" button. Cold readers check this.
 - What rabbis and church fathers argued is put in plain words, never as a quotation, with the source named in the background note.
 
-Fresh-reader results (`tools/blind3`), right first time / in the top three. The scoring was not adjusted afterwards. About fifteen choices were reworded or added after these readers answered.
+Fresh-reader results (`tools/blind3`), right first time / in the top three. The scoring was not adjusted afterwards. Most stories and many choices were made plainer after these readers answered. A separate reader then matched 341 of the 343 choices to the belief they were meant to express.
 
 | Belief events | Devout member | Ordinary member |
 |---|---|---|
