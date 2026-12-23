@@ -18,7 +18,7 @@ The public site also keeps answers (no names) in a D1 database called `thy-will-
 
 `alpha/` is the rebuild, live at `/alpha` until it replaces version 1. It has its own copy of the drawing engine and scenes in `alpha/js/gfx/`, so version 1 keeps its look.
 
-- Difficulties: Sunday School, Bible Study, Seminary, Judgment Day. 173 events, chosen as the game goes by what would tell the traditions apart, and by contradictions in the player's own rulings.
+- Difficulties: Sunday School, Bible Study, Seminary, Judgment Day. 155 events in play (31 more came from version 1 and are held back, listed as `OLD1` in `alpha/js/events/dilemma2.js`), chosen as the game goes by what would tell the traditions apart, and by contradictions in the player's own rulings.
 - `alpha/js/brain.js` holds where each tradition stands on 39 subjects, and does the scoring. `alpha/js/events/` holds the events.
 - A contradiction is only raised when a principle was kept with at least as much at stake as when it was let go. Each ruling carries that weight, for example `truth+2`.
 - `node tools/alpha_check.js` checks the events. `node tools/reading_level.js` fails if any passage is above 10th grade.

@@ -43,15 +43,15 @@ const COLLECT=location.hostname.endsWith('.pages.dev')||/[?&]collect/.test(locat
 function report(){if(!COLLECT||FAST||!save?.log.length)return;save.gid??=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');const b=JSON.stringify({id:save.gid,mode:save.mode,trad:save.trad||'',tr:OPT.tr,done:save.done?1:0,log:save.log.map(l=>[l.id,l.pick,l.k??1,l.x?l.x.join(':'):0]),res:save.res.map(r=>[r.p,r.a,r.b,r.how,r.why||''])});if(b==sent)return;fetch('/api/alpha',{method:'POST',body:b,keepalive:true}).then(r=>{if(r.ok)sent=b}).catch(()=>{})}
 const keep=()=>{report();store.set('save',save)};
 const old=()=>store.get('seen')||[];
-function director(){const M=MODES[save.mode],n=save.log.filter(l=>!l.x).length,here=save.sc,stay=save.stay||0,used=new Set(save.log.map(l=>l.id)),free=k=>EV.filter(e=>e.kind==k&&!used.has(e.id));
+function director(){const M=MODES[save.mode],n=save.log.filter(l=>!l.x).length,here=save.sc,stay=save.stay||0,used=new Set(save.log.map(l=>l.id)),free=k=>EV.filter(e=>e.kind==k&&!used.has(e.id)&&!OLD1.has(e.id));
  if(save.extra){const e=nextBelief(free('belief'),answers(),Math.random,old());save.extra--;return e?{type:'event',id:e.id}:{type:'results'}}
  if(save.extra===0)return{type:'results'};
- const P0=tags(),pick=l=>{const w=l.map(e=>(old().includes(e.id)?.3:1)*(e.sc==here&&stay<4?2.4:1)*(e.kind=='dilemma'&&n>0?1+14*tests(e,P0):1)),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<l.length;i++)if((r-=w[i])<=0)return l[i];return l[0]};
+ const P0=tags(),pick=l=>{const w=l.map(e=>(old().includes(e.id)?.3:1)*(e.sc==here&&stay<4?2.4:1)*(e.kind=='dilemma'&&n>0?1+14*tests(e,P0):1)*(e.mir&&save.mir>0?2.2:1)),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<l.length;i++)if((r-=w[i])<=0)return l[i];return l[0]};
  const nb=count('belief'),nd=count('dilemma'),ng=count('debate'),nc=save.res.length,sure=M.sure&&nb>=11&&split(answers())[0].raw>.93,goal=sure?nb:M.belief,prog=sure?1:nb/M.belief;
  if(n==0)return{type:'event',id:pick(free('dilemma').filter(e=>!e.fixed&&!e.mir&&TAGS(e).length>1)).id};
  if(!save.note&&n>=1){save.note=1;return{type:'note'}}
- if(n>=3&&!used.has('voice'))return{type:'event',id:'voice'};
- if(used.has('voice')&&!save.met){save.met=1;return{type:'satan',what:'voice'}}
+ if(n>=3&&!used.has('voice')&&!used.has('voice2'))return{type:'event',id:'voice2'};
+ if((used.has('voice')||used.has('voice2'))&&!save.met){save.met=1;return{type:'satan',what:'voice'}}
  if(save.plea&&n>=save.plea.at){const id=save.plea.id;save.plea=null;return{type:'plea',id}}
  // his visits: about one event in six, whatever brings him
  const due=Math.floor(n/6.5);if(prog<1&&save.vis<due&&save.last!='clash'&&save.last!='satan'&&DEVIL.visits[save.vn]&&!collisions().length){save.vis++;return{type:'satan',what:save.vn++}}
